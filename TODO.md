@@ -75,7 +75,7 @@ without further questions.
 - [x] **1.2 `zabaputil_cl_util_smp_letter`.** A letter of two pages: address field, date,
   subject, text that wraps, header with the logo, footer with page x of y.
   *Done when:* a test finds two pages and the subject in the text of the file.
-- [ ] **1.3 `zabaputil_cl_util_smp_delivery`.** A delivery note: a table of items that runs over
+- [x] **1.3 `zabaputil_cl_util_smp_delivery`.** A delivery note: a table of items that runs over
   a page break with its header repeated, a sum, a Code 128 with the delivery number.
   *Done when:* a test finds the last item on the second page; the barcode is read back in the
   workflow.

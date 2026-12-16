@@ -153,3 +153,5 @@ Where a task of [TODO.md](TODO.md) left a choice open, what was taken and why.
   it. The unit test, a local friend, asks the document what the file does not show without
   unpacking it: the content of a page, where a text stands as the hex codes of its font. The
   number of pages it reads from the file itself with `zabaputil_cl_util_pdf_reader`.
+- **1.3 The sum of the delivery note** adds up the quantities of every row, whatever their unit
+  - a delivery note has no prices, and the items of smp_data have no weight to add up.
