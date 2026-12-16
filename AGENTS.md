@@ -149,3 +149,7 @@ Where a task of [TODO.md](TODO.md) left a choice open, what was taken and why.
 - **1.1 The items are generated**: bolts in four sizes and five lengths with a nut and a washer
   each, and four more - 32 rows, enough to run over a page break, without 32 rows of literals.
   One item has the reduced VAT rate of 7 %, so that an invoice has two rows of VAT.
+- **1.2 A sample keeps its document in a private method** (`document( )`), and `run( )` renders
+  it. The unit test, a local friend, asks the document what the file does not show without
+  unpacking it: the content of a page, where a text stands as the hex codes of its font. The
+  number of pages it reads from the file itself with `zabaputil_cl_util_pdf_reader`.

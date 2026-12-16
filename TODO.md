@@ -72,7 +72,7 @@ without further questions.
 - [x] **1.1 `zabaputil_cl_util_smp_data`.** The made-up data the samples share: a seller, a
   buyer, a list of items with quantities and prices, a logo as a small SVG drawn for this
   repository.
-- [ ] **1.2 `zabaputil_cl_util_smp_letter`.** A letter of two pages: address field, date,
+- [x] **1.2 `zabaputil_cl_util_smp_letter`.** A letter of two pages: address field, date,
   subject, text that wraps, header with the logo, footer with page x of y.
   *Done when:* a test finds two pages and the subject in the text of the file.
 - [ ] **1.3 `zabaputil_cl_util_smp_delivery`.** A delivery note: a table of items that runs over
