@@ -63,6 +63,7 @@ two of them at once, is here.
 | Library | Where | Used by |
 | --- | --- | --- |
 | abap-pdf | [abap-util/abap-pdf](https://github.com/abap-util/abap-pdf) | the PDF samples |
+| abap-einvoice | [abap-documents/abap-einvoice](https://github.com/abap-documents/abap-einvoice) | the e-invoice samples |
 
 A library is added when its first sample is written, in three places: `abaplint.jsonc` and
 `.github/abaplint/abap_cloud.jsonc` (from its `main`), `.github/abaplint/abap_702.jsonc` (from
@@ -158,3 +159,6 @@ Where a task of [TODO.md](TODO.md) left a choice open, what was taken and why.
 - **1.4 The Data Matrix is a plain one**, not GS1 DataMatrix: abap-pdf encodes ASCII without an
   FNC1, so it holds the order, the delivery and the pallet as text. The SSCC is the GS1-128;
   barcodes.json checks its symbology identifier `]C1`.
+- **2.1 The invoice as data is a public method of the sample** (`invoice( )`): 2.2 prints the
+  same invoice and 2.3 reads it back, and `samples-write` passes it over (a structure is no
+  file). Its amounts come from `calculate( )` of abap-einvoice, not from literals.

@@ -13,6 +13,11 @@
       "url": "https://github.com/abap-util/abap-pdf",
       "branch": "702",
       "files": "/src/**/*.*"
+    },
+    {
+      "url": "https://github.com/abap-documents/abap-einvoice",
+      "branch": "702",
+      "files": "/src/**/*.*"
     }
   ],
   "syntax": {

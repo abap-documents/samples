@@ -87,7 +87,7 @@ without further questions.
 
 Each task starts once abap-einvoice has what it shows.
 
-- [ ] **2.1 `zabaputil_cl_util_smp_einv`.** The invoice of `smp_data` as data, written as an
+- [x] **2.1 `zabaputil_cl_util_smp_einv`.** The invoice of `smp_data` as data, written as an
   XRechnung in the CII syntax. A second method writes the same as UBL.
   *Done when:* both files are valid for the KoSIT validator in the workflow.
 - [ ] **2.2 `zabaputil_cl_util_smp_zugferd`.** The same invoice printed as a PDF with abap-pdf -
