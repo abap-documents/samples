@@ -111,7 +111,7 @@ a template: a sample reads no file, so it builds its template itself. Neither `c
 empty package to add parts to (`zabaputil_cl_util_docx_pkg` only opens a ZIP it is given) exists
 yet - one of the two is needed in abap-docx.
 
-- [ ] **3.1 `zabaputil_cl_util_smp_docx`.** An order confirmation as a Word document. A first
+- [x] **3.1 `zabaputil_cl_util_smp_docx`.** An order confirmation as a Word document. A first
   method builds the template with `create( )`: the address of the buyer as `{NAME}` and its
   neighbours, the date as `{DATE:date}`, a table with one row between `{#T_ITEMS}` and
   `{/T_ITEMS}`, a paragraph between `{?NOTE}` and `{/NOTE}`. `run( )` fills it with the order of

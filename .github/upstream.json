@@ -14,5 +14,9 @@
   "abap-chart": {
     "url": "https://github.com/abap-documents/abap-chart",
     "commit": "0f860d08b478f30dc3fbd88a0d3dfb96c65772cd"
+  },
+  "abap-docx": {
+    "url": "https://github.com/abap-documents/abap-docx",
+    "commit": "984d966cb83aee9d3547bc0fe4658b1443a2a974"
   }
 }

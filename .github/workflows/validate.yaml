@@ -12,7 +12,9 @@ name: validate
 #         barcodes, which have to say what .github/validate/barcodes.json says
 #   XML   the KoSIT validator with the configuration of XRechnung
 #   DOCX  the package, the schemas of ECMA-376 and the text read back with
-#         python-docx - docx-check.py of abap-docx
+#         python-docx - docx-check.py of abap-docx - against the text of
+#         .github/validate/expected/<name>.txt where there is one; then
+#         converted to PDF by LibreOffice, whose first page is the picture
 #   SVG   parsed as XML by saxes and drawn by resvg with Liberation Sans
 #
 # A check runs only when there is a file for it. Every run also hands each
@@ -49,15 +51,18 @@ env:
   # the SVG files are drawn with - as abap-chart pins it
   FONTS_DEB_URL: 'http://archive.ubuntu.com/ubuntu/pool/main/f/fonts-liberation/fonts-liberation_2.1.5-3_all.deb'
   FONTS_DEB_SHA256: '065c2ab1abc9108b17d401016dc594b79750904390f095845c93bb06e1153acc'
-  # abap-docx at the commit whose docx-check.py, its requirements and the
-  # schemas of ECMA-376 below check a DOCX file - as abap-docx pins them
-  DOCX_COMMIT: '532611eced65ede96777ae0c155784c227d41d0b'
+  # abap-docx at the commit whose docx-check.py, docx-broken.py, their
+  # requirements, the schemas of ECMA-376 and LibreOffice below check a DOCX
+  # file - as abap-docx pins them
+  DOCX_COMMIT: '984d966cb83aee9d3547bc0fe4658b1443a2a974'
   ECMA_PART2_URL: 'https://ecma-international.org/wp-content/uploads/ECMA-376-2_5th_edition_december_2021.zip'
   ECMA_PART2_SHA256: '1d489dc491168ea1f9e9a59063acc8dd5f02b4ad1d21aa7ec19ba9a58d020c70'
   ECMA_PART4_URL: 'https://ecma-international.org/wp-content/uploads/ECMA-376-4_5th_edition_december_2016.zip'
   ECMA_PART4_SHA256: 'bd25da1109f73762356596918bf5ff8b74a1331642dba5f1c1d1dfc6bed34ecd'
   XML_XSD_URL: 'https://www.w3.org/2001/xml.xsd'
   XML_XSD_SHA256: '61960fb3131e38022caad5360e2f33a3382578ab3c80cd58bd74320ede61b20c'
+  LIBREOFFICE_VERSION: '26.2.7.3'
+  LIBREOFFICE_SHA256: '8cd04a88396a9230264ff784ec89cc090cbfd0960c192483ba2b80fa53939416'
 
 jobs:
   validate:
@@ -86,7 +91,6 @@ jobs:
         # the first file of a kind, cut off or changed
         first() { ls "$files"/*."$1" 2>/dev/null | head -1; }
         if [ -n "$(first pdf)" ]; then head -c 400 "$(first pdf)" > "$broken/cut.pdf"; fi
-        if [ -n "$(first docx)" ]; then head -c 400 "$(first docx)" > "$broken/cut.docx"; fi
         if [ -n "$(first xml)" ]; then
           # a document type code no invoice has (BR-CL-01, and the schema of UBL)
           sed '0,/>380</s//>999</' "$(first xml)" > "$broken/wrong-type.xml"
@@ -133,6 +137,8 @@ jobs:
           fetch part2.zip "$ECMA_PART2_URL" "$ECMA_PART2_SHA256"
           fetch part4.zip "$ECMA_PART4_URL" "$ECMA_PART4_SHA256"
           fetch xml.xsd "$XML_XSD_URL" "$XML_XSD_SHA256"
+          lo="LibreOffice_${LIBREOFFICE_VERSION}_Linux_x86-64_deb.tar.gz"
+          fetch libreoffice.tar.gz "https://downloadarchive.documentfoundation.org/libreoffice/old/$LIBREOFFICE_VERSION/deb/x86_64/$lo" "$LIBREOFFICE_SHA256"
         fi
         if [ "$SVG" = true ]; then
           fetch fonts-liberation.deb "$FONTS_DEB_URL" "$FONTS_DEB_SHA256"
@@ -220,21 +226,60 @@ jobs:
         git init -q "$tools/abap-docx"
         git -C "$tools/abap-docx" fetch -q --depth 1 https://github.com/abap-documents/abap-docx "$DOCX_COMMIT"
         git -C "$tools/abap-docx" checkout -q FETCH_HEAD
-        python -m pip install --require-hashes --only-binary :all: -r "$tools/abap-docx/.github/scripts/docx-check.requirements.txt"
+        scripts="$tools/abap-docx/.github/scripts"
+        python -m pip install --require-hashes --only-binary :all: -r "$scripts/docx-check.requirements.txt"
         cp "$HOME/validate-tools/xml.xsd" "$schemas/xml.xsd"
         unzip -p "$HOME/validate-tools/part4.zip" OfficeOpenXML-XMLSchema-Transitional.zip > "$tools/transitional.zip"
         unzip -q "$tools/transitional.zip" -d "$schemas/transitional"
         unzip -p "$HOME/validate-tools/part2.zip" OpenPackagingConventions-XMLSchema.zip > "$tools/opc.zip"
         unzip -q "$tools/opc.zip" -d "$schemas/opc"
-        mkdir -p "$RUNNER_TEMP/samples/docx"
-        cp "$RUNNER_TEMP"/samples/files/*.docx "$RUNNER_TEMP/samples/docx/"
-        python -I "$tools/abap-docx/.github/scripts/docx-check.py" --schemas "$schemas" "$RUNNER_TEMP/samples/docx"
-        # the file cut off: rejected
-        mkdir -p "$RUNNER_TEMP/samples/docx-broken"
-        cp "$RUNNER_TEMP/samples/broken/cut.docx" "$RUNNER_TEMP/samples/docx-broken/"
+        # the documents, each with the text it has to read back as where there is one
+        dir="$RUNNER_TEMP/samples/docx"
+        mkdir -p "$dir"
+        cp "$RUNNER_TEMP"/samples/files/*.docx "$dir/"
+        for txt in .github/validate/expected/*.txt; do
+          name=$(basename "$txt" .txt)
+          if [ -f "$dir/$name.docx" ]; then cp "$txt" "$dir/"; fi
+        done
+        python -I "$scripts/docx-check.py" --schemas "$schemas" "$dir"
+        # documents broken on purpose, from the first one with a text: every one rejected
+        first=$(ls "$dir"/*.txt 2>/dev/null | head -1)
+        if [ -z "$first" ]; then echo "::error::no DOCX has an expected text in .github/validate/expected"; exit 1; fi
+        broken="$RUNNER_TEMP/samples/docx-broken"
+        python -I "$scripts/docx-broken.py" "${first%.txt}.docx" "$broken"
         rc=0
-        python -I "$tools/abap-docx/.github/scripts/docx-check.py" --schemas "$schemas" "$RUNNER_TEMP/samples/docx-broken" || rc=$?
+        python -I "$scripts/docx-check.py" --schemas "$schemas" "$broken" > "$broken/check.log" || rc=$?
+        cat "$broken/check.log"
         if [ "$rc" -ne 1 ]; then echo "::error::docx-check accepted a broken file (exit $rc)"; exit 1; fi
+        test "$(grep -c '^FAIL' "$broken/check.log")" -eq "$(ls "$broken"/*.docx | wc -l)"
+
+    - name: DOCX - LibreOffice
+      if: steps.files.outputs.docx == 'true'
+      run: |
+        tools="$RUNNER_TEMP/tools"
+        mkdir -p "$tools/lo-debs" "$tools/lo"
+        tar -xzf "$HOME/validate-tools/libreoffice.tar.gz" -C "$tools/lo-debs"
+        # unpacked, not installed: the packages hold the program under opt/
+        for deb in "$tools"/lo-debs/*/DEBS/*.deb; do dpkg-deb -x "$deb" "$tools/lo"; done
+        soffice=$(ls "$tools"/lo/opt/libreoffice*/program/soffice)
+        "$soffice" --version
+        convert() {
+          timeout 300 "$soffice" "-env:UserInstallation=file://$RUNNER_TEMP/lo-profile" --headless --convert-to pdf --outdir "$2" "$1" > /dev/null 2>&1 || true
+        }
+        out="$RUNNER_TEMP/samples/docx-pdf"
+        failed=0
+        for docx in "$RUNNER_TEMP"/samples/docx/*.docx; do
+          convert "$docx" "$out"
+          # LibreOffice ends with 0 when it cannot load a file: the PDF decides
+          if [ -s "$out/$(basename "$docx" .docx).pdf" ]; then echo "ok   $(basename "$docx")"; else echo "::error::LibreOffice cannot convert $(basename "$docx")"; failed=1; fi
+        done
+        test "$failed" -eq 0
+        convert "$RUNNER_TEMP/samples/docx-broken/cut.docx" "$RUNNER_TEMP/samples/docx-broken/pdf"
+        if [ -e "$RUNNER_TEMP/samples/docx-broken/pdf/cut.pdf" ]; then echo "::error::LibreOffice converted a broken file"; exit 1; fi
+        echo "ok   cut.docx rejected"
+        # the pages as LibreOffice lays them out: no text off a page, the first one as the picture
+        python -m pip install --require-hashes --only-binary :all: -r .github/validate/requirements.txt
+        python -I .github/validate/pdf-check.py "$out" .github/validate/barcodes.json "$RUNNER_TEMP/samples/pictures"
 
     - name: SVG - parsed and drawn
       if: steps.files.outputs.svg == 'true'

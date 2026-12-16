@@ -66,6 +66,7 @@ two of them at once, is here.
 | abap-einvoice | [abap-documents/abap-einvoice](https://github.com/abap-documents/abap-einvoice) | the e-invoice samples |
 | abap-label | [abap-documents/abap-label](https://github.com/abap-documents/abap-label) | the label for a label printer |
 | abap-chart | [abap-documents/abap-chart](https://github.com/abap-documents/abap-chart) | the report with a chart |
+| abap-docx | [abap-documents/abap-docx](https://github.com/abap-documents/abap-docx) | the order confirmation from a Word template |
 
 A library is added when its first sample is written, in three places: `abaplint.jsonc` and
 `.github/abaplint/abap_cloud.jsonc` (from its `main`), `.github/abaplint/abap_702.jsonc` (from
@@ -100,7 +101,9 @@ CI on every pull request and push to `main`:
   kind of file goes to the tools of the library it comes from: a PDF to veraPDF and Mustang,
   to pdfium (every page drawn, text off the page fails) and zxing-cpp (the barcodes of
   `.github/validate/barcodes.json` read back); an XML to the KoSIT validator with the
-  configuration of XRechnung; a DOCX to docx-check.py of abap-docx; an SVG to saxes and resvg.
+  configuration of XRechnung; a DOCX to docx-check.py of abap-docx (its text read back against
+  `.github/validate/expected/<name>.txt` where there is one) and to LibreOffice; an SVG to
+  saxes and resvg.
   Every check that runs also gets a file broken on purpose and has to reject it. The files, the
   reports and a picture of the first page of every PDF and SVG are the artifact `samples`.
 - `auto_downport` pushes the downport to the branch `702` on every push to `main`, `ABAP_702`
@@ -114,7 +117,8 @@ defect.
 
 1. The class `zabaputil_cl_util_smp_<topic>` with `run( )` and its unit test.
 2. When it needs a library that is not there yet: the three places of "The libraries".
-3. When its file carries barcodes: their content in `.github/validate/barcodes.json`.
+3. When its file carries barcodes: their content in `.github/validate/barcodes.json`; when it
+   is a DOCX: the text python-docx reads back in `.github/validate/expected/<name>.txt`.
 4. Nothing in the workflow: `validate` picks the sample up.
 5. A line in the README, with a picture of the first page of its file.
 
@@ -180,3 +184,12 @@ Where a task of [TODO.md](TODO.md) left a choice open, what was taken and why.
 - **6.1 The pictures of the README** are in `docs/`, drawn by the tools of `validate` (pdfium at
   100 dpi, resvg with Liberation Sans) - the same pictures the artifact `samples` holds. The
   e-invoice samples have none: an XML file has no page, and einv_in returns texts.
+- **3.1 The DOCX samples are checked as abap-docx checks its own**: docx-check.py and
+  docx-broken.py of abap-docx at a pinned commit, the schemas of ECMA-376, LibreOffice
+  26.2.7.3 unpacked from its pinned archive. The text read back is compared with
+  `.github/validate/expected/docx.txt` as a whole - it holds the name of the buyer and a row
+  per item, and the date in the format of the transpiled runtime (01/15/2027); on a system
+  the user's format decides. The first page of the PDF of LibreOffice is the picture.
+- **3.1 No unit price in the table**: with it the description of an item wrapped in the
+  160 mm of the page; the amount stays. `template( )` is public, so the template is a second
+  file of the sample and is checked as well.
