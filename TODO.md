@@ -95,6 +95,10 @@ Each task starts once abap-einvoice has what it shows.
   `attach_invoice( )`, profile `EN 16931`. The amounts on the page and in the XML come from the
   same data.
   *Done when:* Mustang reports the file valid as a whole in the workflow.
+  *Waits for abap-pdf*, not for abap-einvoice: `attach_invoice( )` makes the file PDF/A, PDF/A
+  embeds every font, and abap-pdf embeds only a TrueType font it is handed as bytes - which a
+  sample, reading no file, does not have. Needed in abap-pdf: a font that can be embedded
+  without a file.
 - [x] **2.3 `zabaputil_cl_util_smp_einv_in`.** An XML read back into data and validated; the
   method returns the findings as a table of texts. A second file with an error built in shows
   a finding.
@@ -103,7 +107,9 @@ Each task starts once abap-einvoice has what it shows.
 ## 3 - The sample of abap-docx
 
 Starts once [abap-docx](https://github.com/abap-documents/abap-docx) creates a document without
-a template: a sample reads no file, so it builds its template itself.
+a template: a sample reads no file, so it builds its template itself. Neither `create( )` nor an
+empty package to add parts to (`zabaputil_cl_util_docx_pkg` only opens a ZIP it is given) exists
+yet - one of the two is needed in abap-docx.
 
 - [ ] **3.1 `zabaputil_cl_util_smp_docx`.** An order confirmation as a Word document. A first
   method builds the template with `create( )`: the address of the buyer as `{NAME}` and its
