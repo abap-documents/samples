@@ -91,7 +91,7 @@ Each task starts once abap-einvoice has what it shows.
   `attach_invoice( )`, profile `EN 16931`. The amounts on the page and in the XML come from the
   same data.
   *Done when:* Mustang reports the file valid as a whole in the workflow.
-- [ ] **2.3 `zabaputil_cl_util_smp_einv_read`.** An XML read back into data and validated; the
+- [ ] **2.3 `zabaputil_cl_util_smp_einv_in`.** An XML read back into data and validated; the
   method returns the findings as a table of texts. A second file with an error built in shows
   a finding.
   *Done when:* a test gets no finding for the first file and the expected rule for the second.
