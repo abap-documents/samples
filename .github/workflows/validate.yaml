@@ -1,0 +1,223 @@
+name: validate
+
+# The file of every sample, checked by programs other than the classes that
+# wrote it. .github/scripts/samples-write.mjs writes the files with the
+# transpiled classes - every sample of src/, a sample added later too - and
+# each kind of file goes to the checks of the library it comes from:
+#
+#   PDF   veraPDF (inside Mustang) parses it to its end; a file that says it
+#         is PDF/A has to be compliant, a file that carries an invoice valid
+#         for Mustang as a whole. pdfium (pypdfium2) opens and draws every
+#         page - text that leaves the page fails - and zxing-cpp reads the
+#         barcodes, which have to say what .github/validate/barcodes.json says
+#   XML   the KoSIT validator with the configuration of XRechnung
+#   DOCX  the package, the schemas of ECMA-376 and the text read back with
+#         python-docx - docx-check.py of abap-docx
+#   SVG   parsed as XML by saxes and drawn by resvg with Liberation Sans
+#
+# A check runs only when there is a file for it. Every run also hands each
+# check that runs a file broken on purpose and fails unless it is rejected,
+# so that a check cannot pass by accident. Each tool is pinned: a version
+# and its sha256, a commit, or a lockfile. A file a validator accepts is
+# valid for that validator - no assurance that an invoice meets the law.
+# The files, the reports and a picture of every PDF and SVG are the
+# artifact samples.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Mustang-CLI from Maven Central, with veraPDF - as abap-einvoice pins it
+  MUSTANG_VERSION: '2.27.0'
+  MUSTANG_SHA256: 'b1e6b4acc5ff0ea9458d3c57f21291f2614560a10e9ac9bb47df826b5b7641b0'
+  # the KoSIT validator, standalone, from Maven Central, and the validator
+  # configuration for XRechnung 3.0.2 - as abap-einvoice pins them
+  KOSIT_VERSION: '1.6.3'
+  KOSIT_SHA256: '799e64befca97d4080e03608c80b85dd5a5ecc5f4ae4f35d1116ec2855b9a7c9'
+  XRECHNUNG_CONFIG_URL: 'https://projekte.kosit.org/api/v4/projects/356/packages/maven/de/xeinkauf/xrechnung-3.0.2-validator-configuration/2026-08-31/xrechnung-3.0.2-validator-configuration-2026-08-31.zip'
+  XRECHNUNG_CONFIG_SHA256: '2530cd107c414511c5d0462ec10f886910395abfca820db82e83d70bf01221a8'
+  # Liberation Sans 2.1.5 of the package fonts-liberation 1:2.1.5-3, the font
+  # the SVG files are drawn with - as abap-chart pins it
+  FONTS_DEB_URL: 'http://archive.ubuntu.com/ubuntu/pool/main/f/fonts-liberation/fonts-liberation_2.1.5-3_all.deb'
+  FONTS_DEB_SHA256: '065c2ab1abc9108b17d401016dc594b79750904390f095845c93bb06e1153acc'
+  # abap-docx at the commit whose docx-check.py, its requirements and the
+  # schemas of ECMA-376 below check a DOCX file - as abap-docx pins them
+  DOCX_COMMIT: '532611eced65ede96777ae0c155784c227d41d0b'
+  ECMA_PART2_URL: 'https://ecma-international.org/wp-content/uploads/ECMA-376-2_5th_edition_december_2021.zip'
+  ECMA_PART2_SHA256: '1d489dc491168ea1f9e9a59063acc8dd5f02b4ad1d21aa7ec19ba9a58d020c70'
+  ECMA_PART4_URL: 'https://ecma-international.org/wp-content/uploads/ECMA-376-4_5th_edition_december_2016.zip'
+  ECMA_PART4_SHA256: 'bd25da1109f73762356596918bf5ff8b74a1331642dba5f1c1d1dfc6bed34ecd'
+  XML_XSD_URL: 'https://www.w3.org/2001/xml.xsd'
+  XML_XSD_SHA256: '61960fb3131e38022caad5360e2f33a3382578ab3c80cd58bd74320ede61b20c'
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      with:
+        node-version: '22'
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: '3.12'
+    - run: npm ci
+    - run: npm run auto_transpile
+
+    - name: The files
+      id: files
+      run: node .github/scripts/samples-write.mjs "$RUNNER_TEMP/samples/files"
+
+    - name: Files broken on purpose
+      run: |
+        files="$RUNNER_TEMP/samples/files"
+        broken="$RUNNER_TEMP/samples/broken"
+        mkdir -p "$broken"
+        # the first file of a kind, cut off or changed
+        first() { ls "$files"/*."$1" 2>/dev/null | head -1; }
+        if [ -n "$(first pdf)" ]; then head -c 400 "$(first pdf)" > "$broken/cut.pdf"; fi
+        if [ -n "$(first docx)" ]; then head -c 400 "$(first docx)" > "$broken/cut.docx"; fi
+        if [ -n "$(first xml)" ]; then
+          # a document type code no invoice has (BR-CL-01, and the schema of UBL)
+          sed '0,/>380</s//>999</' "$(first xml)" > "$broken/wrong-type.xml"
+          if cmp -s "$(first xml)" "$broken/wrong-type.xml"; then echo "::error::wrong-type.xml is not broken"; exit 1; fi
+        fi
+        ls -l "$broken"
+
+    - name: PDF - veraPDF and Mustang
+      if: steps.files.outputs.pdf == 'true'
+      run: |
+        tools="$RUNNER_TEMP/tools"
+        mkdir -p "$tools"
+        curl -sSfL --retry 6 --retry-delay 20 -o "$tools/mustang.jar" "https://repo1.maven.org/maven2/org/mustangproject/Mustang-CLI/$MUSTANG_VERSION/Mustang-CLI-$MUSTANG_VERSION.jar"
+        echo "$MUSTANG_SHA256  $tools/mustang.jar" | sha256sum -c -
+        reports="$RUNNER_TEMP/samples/reports"
+        mkdir -p "$reports"
+        # the report of veraPDF and Mustang on a file; Mustang ends with an
+        # error for every file that is no invoice - the report decides
+        validate() { java -jar "$tools/mustang.jar" --no-notices --action validate --source "$1" > "$reports/$(basename "$1").xml" 2>/dev/null || true; }
+        parsed() { grep -q 'jobEndStatus="normal"' "$1" && ! grep -q '<taskException' "$1"; }
+        failed=0
+        for pdf in "$RUNNER_TEMP"/samples/files/*.pdf; do
+          name=$(basename "$pdf")
+          report="$reports/$name.xml"
+          validate "$pdf"
+          if ! parsed "$report"; then echo "::error::veraPDF cannot parse $name"; cat "$report"; failed=1; continue; fi
+          verdict="parsed"
+          if grep -qa 'pdfaid:part' "$pdf"; then
+            if ! grep -q 'isCompliant="true"' "$report"; then echo "::error::$name says it is PDF/A and is not"; cat "$report"; failed=1; continue; fi
+            verdict="PDF/A compliant"
+          fi
+          if grep -qa 'factur-x.xml\|xrechnung.xml' "$pdf"; then
+            if grep -q '<summary status="invalid"/>' "$report" || ! grep -q '<summary status="valid"/>' "$report"; then
+              echo "::error::Mustang finds the invoice $name invalid"; cat "$report"; failed=1; continue
+            fi
+            verdict="$verdict, the invoice valid for Mustang"
+          fi
+          echo "ok   $name: $verdict"
+        done
+        test "$failed" -eq 0
+        # the file cut off: not parsed
+        validate "$RUNNER_TEMP/samples/broken/cut.pdf"
+        if parsed "$reports/cut.pdf.xml"; then echo "::error::veraPDF parsed a broken file"; exit 1; fi
+        echo "ok   cut.pdf rejected"
+
+    - name: PDF - drawn, text on the page, barcodes read
+      if: steps.files.outputs.pdf == 'true'
+      run: |
+        python -m pip install --require-hashes --only-binary :all: -r .github/validate/requirements.txt
+        python -I .github/validate/pdf-check.py "$RUNNER_TEMP/samples/files" .github/validate/barcodes.json "$RUNNER_TEMP/samples/pictures"
+        # the file cut off: rejected
+        rc=0
+        python -I .github/validate/pdf-check.py "$RUNNER_TEMP/samples/broken" .github/validate/barcodes.json || rc=$?
+        if [ "$rc" -ne 1 ]; then echo "::error::pdf-check accepted a broken file (exit $rc)"; exit 1; fi
+
+    - name: XML - KoSIT validator, configuration of XRechnung
+      if: steps.files.outputs.xml == 'true'
+      run: |
+        set -o pipefail
+        tools="$RUNNER_TEMP/tools"
+        mkdir -p "$tools/xrechnung"
+        curl() { command curl --retry 6 --retry-delay 20 "$@"; }
+        curl -sSfL -o "$tools/kosit.jar" "https://repo1.maven.org/maven2/org/kosit/validator/$KOSIT_VERSION/validator-$KOSIT_VERSION-standalone.jar"
+        echo "$KOSIT_SHA256  $tools/kosit.jar" | sha256sum -c -
+        curl -sSfL -o "$tools/xrechnung.zip" "$XRECHNUNG_CONFIG_URL"
+        echo "$XRECHNUNG_CONFIG_SHA256  $tools/xrechnung.zip" | sha256sum -c -
+        unzip -q "$tools/xrechnung.zip" -d "$tools/xrechnung"
+        # the files of the samples: every one acceptable, no error in a report
+        files=("$RUNNER_TEMP"/samples/files/*.xml)
+        out="$RUNNER_TEMP/samples/reports/kosit"
+        mkdir -p "$out"
+        java -jar "$tools/kosit.jar" -s "$tools/xrechnung/scenarios.xml" -r "$tools/xrechnung" \
+          -o "$out" "${files[@]}" 2>&1 | tee "$out/kosit.log"
+        test "$(grep -c 'ACCEPTABLE' "$out/kosit.log")" -eq "${#files[@]}"
+        if grep -l '<rep:message[^>]*level="error"' "$out"/*-report.xml; then
+          echo "::error::the KoSIT validator reports an error"; exit 1
+        fi
+        # the broken file: rejected
+        out="$RUNNER_TEMP/samples/reports/kosit-broken"
+        mkdir -p "$out"
+        if java -jar "$tools/kosit.jar" -s "$tools/xrechnung/scenarios.xml" -r "$tools/xrechnung" \
+             -o "$out" "$RUNNER_TEMP/samples/broken/wrong-type.xml" > "$out/kosit.log" 2>&1; then
+          cat "$out/kosit.log"; echo "::error::the KoSIT validator accepted a broken file"; exit 1
+        fi
+        grep -q 'REJECT' "$out/kosit.log"
+        echo "ok   wrong-type.xml rejected"
+
+    - name: DOCX - package, schemas of ECMA-376, text read back
+      if: steps.files.outputs.docx == 'true'
+      run: |
+        tools="$RUNNER_TEMP/tools"
+        schemas="$tools/schemas"
+        mkdir -p "$schemas/transitional" "$schemas/opc"
+        git init -q "$tools/abap-docx"
+        git -C "$tools/abap-docx" fetch -q --depth 1 https://github.com/abap-documents/abap-docx "$DOCX_COMMIT"
+        git -C "$tools/abap-docx" checkout -q FETCH_HEAD
+        python -m pip install --require-hashes --only-binary :all: -r "$tools/abap-docx/.github/scripts/docx-check.requirements.txt"
+        curl() { command curl --retry 6 --retry-delay 20 --retry-all-errors "$@"; }
+        curl -sSfL -o "$tools/part2.zip" "$ECMA_PART2_URL"
+        echo "$ECMA_PART2_SHA256  $tools/part2.zip" | sha256sum -c -
+        curl -sSfL -o "$tools/part4.zip" "$ECMA_PART4_URL"
+        echo "$ECMA_PART4_SHA256  $tools/part4.zip" | sha256sum -c -
+        curl -sSfL -o "$schemas/xml.xsd" "$XML_XSD_URL"
+        echo "$XML_XSD_SHA256  $schemas/xml.xsd" | sha256sum -c -
+        unzip -p "$tools/part4.zip" OfficeOpenXML-XMLSchema-Transitional.zip > "$tools/transitional.zip"
+        unzip -q "$tools/transitional.zip" -d "$schemas/transitional"
+        unzip -p "$tools/part2.zip" OpenPackagingConventions-XMLSchema.zip > "$tools/opc.zip"
+        unzip -q "$tools/opc.zip" -d "$schemas/opc"
+        mkdir -p "$RUNNER_TEMP/samples/docx"
+        cp "$RUNNER_TEMP"/samples/files/*.docx "$RUNNER_TEMP/samples/docx/"
+        python -I "$tools/abap-docx/.github/scripts/docx-check.py" --schemas "$schemas" "$RUNNER_TEMP/samples/docx"
+        # the file cut off: rejected
+        mkdir -p "$RUNNER_TEMP/samples/docx-broken"
+        cp "$RUNNER_TEMP/samples/broken/cut.docx" "$RUNNER_TEMP/samples/docx-broken/"
+        rc=0
+        python -I "$tools/abap-docx/.github/scripts/docx-check.py" --schemas "$schemas" "$RUNNER_TEMP/samples/docx-broken" || rc=$?
+        if [ "$rc" -ne 1 ]; then echo "::error::docx-check accepted a broken file (exit $rc)"; exit 1; fi
+
+    - name: SVG - parsed and drawn
+      if: steps.files.outputs.svg == 'true'
+      run: |
+        deb="$RUNNER_TEMP/fonts-liberation.deb"
+        curl -sSfL --retry 4 -o "$deb" "$FONTS_DEB_URL"
+        echo "$FONTS_DEB_SHA256  $deb" | sha256sum -c -
+        dpkg-deb -x "$deb" "$RUNNER_TEMP/fonts"
+        (cd .github/validate && npm ci)
+        node .github/validate/svg-check.mjs "$RUNNER_TEMP/samples/files" \
+          --fonts "$RUNNER_TEMP/fonts/usr/share/fonts/truetype/liberation" --pictures "$RUNNER_TEMP/samples/pictures"
+
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      if: always()
+      with:
+        name: samples
+        path: ${{ runner.temp }}/samples

@@ -1,0 +1,10 @@
+# What .github/validate/pdf-check.py draws and reads the PDF files with -
+# each at a pinned version with the sha256 of its wheel for CPython 3.12 on
+# Linux x86_64 (the workflow validate installs with pip install
+# --require-hashes --only-binary :all:). None of them has a dependency.
+pypdfium2==5.15.2 \
+    --hash=sha256:dc31aea5b0fb9fefc9b537a65f4113980b2c40798445736a7e6565bc85161e37
+zxing-cpp==3.2.2 \
+    --hash=sha256:740147d018fabcbe586a5ab12c15de705f978d9f125137c4b49666334275facb
+pillow==13.0.0 \
+    --hash=sha256:42d63be3af4f9b951b199b0a9d23365d37ab14687e6d77b74940432c8515c4ca

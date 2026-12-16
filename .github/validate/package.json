@@ -1,0 +1,11 @@
+{
+  "name": "samples-validate",
+  "version": "1.0.0",
+  "description": "The tools the workflow validate checks the SVG files of the samples with - not a dependency of the ABAP classes",
+  "license": "MIT",
+  "private": true,
+  "dependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "saxes": "6.0.0"
+  }
+}

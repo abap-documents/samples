@@ -55,7 +55,7 @@ without further questions.
 - [x] **0.2 Workflows.** The lints for Standard ABAP and ABAP Cloud, the transpiled unit tests
   as `main` ships and after the downport, the push of the downport to the branch `702`. Every
   action pinned to a commit sha with the tag as a comment.
-- [ ] **0.3 Workflow `validate`.** A script writes the file of every sample into a folder with
+- [x] **0.3 Workflow `validate`.** A script writes the file of every sample into a folder with
   the transpiled classes. PDF files are checked by veraPDF and, where they carry an invoice, by
   Mustang; XML files by the KoSIT validator with the configuration of XRechnung; DOCX files
   against the schema of the format and read back by a second program; SVG files parsed as XML
