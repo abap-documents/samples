@@ -52,7 +52,7 @@ without further questions.
   library is added to both when its first sample is written.
   *Done when:* `npm ci && npm test` is green with one placeholder class under `src/` that names
   a class of abap-pdf.
-- [ ] **0.2 Workflows.** The lints for Standard ABAP and ABAP Cloud, the transpiled unit tests
+- [x] **0.2 Workflows.** The lints for Standard ABAP and ABAP Cloud, the transpiled unit tests
   as `main` ships and after the downport, the push of the downport to the branch `702`. Every
   action pinned to a commit sha with the tag as a comment.
 - [ ] **0.3 Workflow `validate`.** A script writes the file of every sample into a folder with

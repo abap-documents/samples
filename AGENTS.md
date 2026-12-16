@@ -14,3 +14,5 @@ Where a task of [TODO.md](TODO.md) left a choice open, what was taken and why.
   samples run.
 - **0.1 The placeholder** `zabaputil_cl_util_smp_hello` prints one line with abap-pdf; it goes
   when the first sample is written.
+- **0.2 The downport is committed as `samples`** with `noreply@example.com`, no account of a
+  person or of a bot.
