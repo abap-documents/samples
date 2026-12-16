@@ -177,3 +177,6 @@ Where a task of [TODO.md](TODO.md) left a choice open, what was taken and why.
   in the repository.
 - **4.1 No barcode of the SVG preview is read back**: the task asks for the SVG to be parsed
   and drawn, and the preview is no proof of print - the printer draws its own symbols.
+- **6.1 The pictures of the README** are in `docs/`, drawn by the tools of `validate` (pdfium at
+  100 dpi, resvg with Liberation Sans) - the same pictures the artifact `samples` holds. The
+  e-invoice samples have none: an XML file has no page, and einv_in returns texts.

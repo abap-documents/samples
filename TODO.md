@@ -137,7 +137,7 @@ Starts once [abap-chart](https://github.com/abap-documents/abap-chart) has what 
 
 ## 6 - Documentation
 
-- [ ] **6.1 README.** Replace the plan by the list of the samples that exist, each with one
+- [x] **6.1 README.** Replace the plan by the list of the samples that exist, each with one
   sentence, its class and a picture of the first page of its file.
 - [ ] **6.2 A section per library that is added later**, with its samples, as its tasks are
   written here.
