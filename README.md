@@ -1,60 +1,100 @@
 # samples
 
-Sample programs for the libraries of [abap-documents](https://github.com/abap-documents): how a
-PDF is printed, how an e-invoice is written and read, how a Word template is filled, a label
-is sent to a label printer and a chart is drawn - each a small class to copy from.
+Sample programs for the libraries of [abap-documents](https://github.com/abap-documents) and
+[abap-pdf](https://github.com/abap-util/abap-pdf): a letter and a delivery note as PDF, a pallet
+label, an e-invoice written and read, a label for a label printer and a report with a chart -
+each a small class to copy from.
 
-> **Status: plan.** Nothing is built yet. This file says what the repository is going to be;
-> [TODO.md](TODO.md) is the list of tasks it is built by, in their order.
-
-## Why a repository of its own
-
-The libraries stay lean: no demo program, no sample data and no dependency on each other. What
-shows them at work - and what needs two of them at once, like an invoice as a ZUGFeRD file - is
-here.
+```abap
+" a letter of two pages, as a PDF
+DATA(lv_pdf) = zabaputil_cl_util_smp_letter=>run( ).
+```
 
 ## What a sample is
 
-One class, one thing shown:
-
-```abap
-" an invoice as a ZUGFeRD file: the PDF a person reads, the XML a program reads
-DATA(lv_pdf) = zabaputil_cl_util_smp_zugferd=>run( ).
-```
-
-- `run( )` returns the file: an `xstring`, or a `string` where the format is a text - the
-  program for a label printer, an SVG. What happens to it - download, mail, spool - is not the
-  sample's business.
-- The method is short enough to read in one go, and its comments say why, not what.
-- The data is made up in the class itself. No table is read, so a sample runs on every system
-  right after the pull.
-- Every sample has a unit test, and the file it writes is checked by the reference validator of
-  its format in a workflow.
+- **One class, one thing shown.** `run( )` returns the file: an `xstring`, or a `string` where the
+  format is a text - the program for a label printer, an SVG. A second file has a method of its
+  own. What happens to the file - download, mail, spool - is not the sample's business.
+- **Short enough to read in one go**, and its comments say why, not what.
+- **The data is made up** in the class itself or in `zabaputil_cl_util_smp_data`. No table is
+  read, so a sample runs on every system right after the pull.
+- **Every sample has a unit test**, and the file it writes is checked in a workflow by programs
+  other than the library that wrote it: veraPDF, pdfium and zxing-cpp for a PDF, the KoSIT
+  validator for an e-invoice, an XML parser and a renderer for an SVG.
 
 ## The samples
 
-| Sample | Shows | Needs |
-| --- | --- | --- |
-| A letter | Text that wraps, header and footer, a logo | abap-pdf |
-| A delivery note | A table over several pages with sums, a barcode | abap-pdf |
-| A pallet label as a PDF | Fixed positions, a GS1-128 and a Data Matrix code | abap-pdf |
-| An invoice as XML | The invoice as data, written as XRechnung, validated | abap-einvoice |
-| An invoice as a ZUGFeRD file | The same invoice printed as a PDF with the XML embedded | abap-pdf, abap-einvoice |
-| A received invoice | An XML read back into data, its findings listed | abap-einvoice |
-| A letter from a Word template | Placeholders, a table row repeated per item, a condition | abap-docx |
-| A shipping label for a label printer | The program for the printer and the same label as a preview | abap-label |
-| A report with a chart | A bar chart computed from a table, placed on a page of a PDF | abap-chart, abap-pdf |
+### A letter - abap-pdf
 
-More follow with every library that is added.
+`zabaputil_cl_util_smp_letter` - two pages with the address field, the date, the subject, text
+that wraps and runs on to the next page, the logo in the header and "Page x of y" in the footer.
+
+<img width="300" alt="The first page of the letter" src="docs/letter.png" />
+
+### A delivery note - abap-pdf
+
+`zabaputil_cl_util_smp_delivery` - the items as a table that runs over a page break with its
+header row repeated, the quantities added up, the delivery number as a Code 128.
+
+<img width="300" alt="The first page of the delivery note" src="docs/delivery.png" />
+
+### A pallet label as a PDF - abap-pdf
+
+`zabaputil_cl_util_smp_pallet` - a page of 105 x 148 mm, every field at a fixed place, the SSCC as
+a GS1-128 and a Data Matrix.
+
+<img width="210" alt="The pallet label" src="docs/pallet.png" />
+
+### An invoice as XML - abap-einvoice
+
+`zabaputil_cl_util_smp_einv` - the order as an invoice of EN 16931, its amounts calculated from
+quantities and prices, written as an XRechnung: `run( )` in the syntax CII, `ubl( )` in UBL. An
+XML file has no page to show; the KoSIT validator with the configuration of XRechnung accepts
+both files in the workflow - valid for that validator, which is no assurance that an invoice
+meets the law.
+
+### A received invoice - abap-einvoice
+
+`zabaputil_cl_util_smp_einv_in` - an XML read back into data and checked against the rules of
+EN 16931 and XRechnung; `run( )` returns what was read and one text per finding, and
+`run( with_error = abap_true )` shows the finding of an amount due that is a cent too high. It
+returns texts, not a file.
+
+### A shipping label for a label printer - abap-label
+
+`zabaputil_cl_util_smp_label` - 100 x 150 mm for a printer of 8 dots per millimetre: `run( )`
+returns the program for the printer, `preview( )` the same label as SVG. The picture is the
+preview, which is for the layout - not a proof of print.
+
+<img width="250" alt="The preview of the shipping label" src="docs/label-preview.png" />
+
+### A report with a chart - abap-chart, abap-pdf
+
+`zabaputil_cl_util_smp_chart` - the revenue per quarter of two companies as a grouped bar chart
+and as the table it is drawn from, on one page of a PDF; `svg( )` returns the chart alone.
+
+<img width="300" alt="The page of the report" src="docs/chart.png" />
+
+## Not here yet
+
+They follow when their library has what they need (see [TODO.md](TODO.md)):
+
+- **An invoice as a ZUGFeRD file** - the invoice printed as PDF/A with its XML embedded. PDF/A
+  embeds every font, and a sample reads no file: it waits for a font abap-pdf can embed without
+  one.
+- **A letter from a Word template** - it waits for abap-docx to create a document without a
+  template.
 
 ## Installation
 
 With [abapGit](https://abapgit.org), after the libraries the samples need:
 [abap-pdf](https://github.com/abap-util/abap-pdf),
 [abap-einvoice](https://github.com/abap-documents/abap-einvoice),
-[abap-docx](https://github.com/abap-documents/abap-docx),
 [abap-label](https://github.com/abap-documents/abap-label) and
-[abap-chart](https://github.com/abap-documents/abap-chart).
+[abap-chart](https://github.com/abap-documents/abap-chart) - `main` on ABAP Cloud and Standard
+ABAP from 7.50 on, the branch `702` of each on older releases.
+
+How the repository is built and checked: [AGENTS.md](AGENTS.md).
 
 ## What is not here
 
