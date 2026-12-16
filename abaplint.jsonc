@@ -24,6 +24,10 @@
     {
       "url": "https://github.com/abap-documents/abap-chart",
       "files": "/src/**/*.*"
+    },
+    {
+      "url": "https://github.com/abap-documents/abap-docx",
+      "files": "/src/**/*.*"
     }
   ],
   "syntax": {

@@ -2,7 +2,8 @@
 
 Sample programs for the libraries of [abap-documents](https://github.com/abap-documents) and
 [abap-pdf](https://github.com/abap-util/abap-pdf): a letter and a delivery note as PDF, a pallet
-label, an e-invoice written and read, a label for a label printer and a report with a chart -
+label, an e-invoice written and read, an order confirmation from a Word template, a label for a
+label printer and a report with a chart -
 each a small class to copy from.
 
 ```abap
@@ -20,7 +21,8 @@ DATA(lv_pdf) = zabaputil_cl_util_smp_letter=>run( ).
   read, so a sample runs on every system right after the pull.
 - **Every sample has a unit test**, and the file it writes is checked in a workflow by programs
   other than the library that wrote it: veraPDF, pdfium and zxing-cpp for a PDF, the KoSIT
-  validator for an e-invoice, an XML parser and a renderer for an SVG.
+  validator for an e-invoice, the schemas of the format, python-docx and LibreOffice for a Word
+  document, an XML parser and a renderer for an SVG.
 
 ## The samples
 
@@ -60,6 +62,15 @@ EN 16931 and XRechnung; `run( )` returns what was read and one text per finding,
 `run( with_error = abap_true )` shows the finding of an amount due that is a cent too high. It
 returns texts, not a file.
 
+### An order confirmation from a Word template - abap-docx
+
+`zabaputil_cl_util_smp_docx` - `template( )` builds the template with `create( )`: the address as
+`{NAME}` and its neighbours, the date as `{DATE:date}`, a table row between `{#T_ITEMS}` and
+`{/T_ITEMS}`, a note between `{?NOTE}` and `{/NOTE}`. `run( )` fills it with the order - one row
+per item. The picture is the first page as LibreOffice lays the document out.
+
+<img width="300" alt="The first page of the order confirmation" src="docs/docx.png" />
+
 ### A shipping label for a label printer - abap-label
 
 `zabaputil_cl_util_smp_label` - 100 x 150 mm for a printer of 8 dots per millimetre: `run( )`
@@ -77,19 +88,16 @@ and as the table it is drawn from, on one page of a PDF; `svg( )` returns the ch
 
 ## Not here yet
 
-They follow when their library has what they need (see [TODO.md](TODO.md)):
-
-- **An invoice as a ZUGFeRD file** - the invoice printed as PDF/A with its XML embedded. PDF/A
-  embeds every font, and a sample reads no file: it waits for a font abap-pdf can embed without
-  one.
-- **A letter from a Word template** - it waits for abap-docx to create a document without a
-  template.
+**An invoice as a ZUGFeRD file** - the invoice printed as PDF/A with its XML embedded - follows
+when abap-pdf has what it needs (see [TODO.md](TODO.md)): PDF/A embeds every font, abap-pdf embeds
+a TrueType font only from the bytes of a font file, and a sample reads no file.
 
 ## Installation
 
 With [abapGit](https://abapgit.org), after the libraries the samples need:
 [abap-pdf](https://github.com/abap-util/abap-pdf),
 [abap-einvoice](https://github.com/abap-documents/abap-einvoice),
+[abap-docx](https://github.com/abap-documents/abap-docx),
 [abap-label](https://github.com/abap-documents/abap-label) and
 [abap-chart](https://github.com/abap-documents/abap-chart) - `main` on ABAP Cloud and Standard
 ABAP from 7.50 on, the branch `702` of each on older releases.
