@@ -63,7 +63,7 @@ without further questions.
   the workflow of the library whose files it checks. A sample added later is picked up without
   a change to the workflow.
   *Done when:* the workflow is green, and a file broken on purpose in a test run makes it red.
-- [ ] **0.4 `AGENTS.md` and `CLAUDE.md`.** `AGENTS.md` is the single source of truth: what the
+- [x] **0.4 `AGENTS.md` and `CLAUDE.md`.** `AGENTS.md` is the single source of truth: what the
   repository is, what a sample is, the rules above, build and validation. `CLAUDE.md` only
   points to it.
 
