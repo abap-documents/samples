@@ -5,14 +5,14 @@
   },
   "abap-einvoice": {
     "url": "https://github.com/abap-documents/abap-einvoice",
-    "commit": "5019fbd9b2b062fdf9cada01e8c08b425055d568"
+    "commit": "9bbeaffb580f4a7d8c6c8b6e9fd319901338849c"
   },
   "abap-label": {
     "url": "https://github.com/abap-documents/abap-label",
-    "commit": "2e0bd6571df4130b7a2329affacd29680bab9cd9"
+    "commit": "2f0e8c68ec4340f51ceb81b9cffd75948c1cb84b"
   },
   "abap-chart": {
     "url": "https://github.com/abap-documents/abap-chart",
-    "commit": "7479096828822efc103b8ebf38605ab1553a15de"
+    "commit": "0f860d08b478f30dc3fbd88a0d3dfb96c65772cd"
   }
 }
