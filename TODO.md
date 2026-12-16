@@ -69,7 +69,7 @@ without further questions.
 
 ## 1 - The samples of abap-pdf
 
-- [ ] **1.1 `zabaputil_cl_util_smp_data`.** The made-up data the samples share: a seller, a
+- [x] **1.1 `zabaputil_cl_util_smp_data`.** The made-up data the samples share: a seller, a
   buyer, a list of items with quantities and prices, a logo as a small SVG drawn for this
   repository.
 - [ ] **1.2 `zabaputil_cl_util_smp_letter`.** A letter of two pages: address field, date,

@@ -146,3 +146,6 @@ Where a task of [TODO.md](TODO.md) left a choice open, what was taken and why.
 - **0.3 A check runs only when there is a file for it**, so that the DOCX check (docx-check.py
   of abap-docx at a pinned commit, without LibreOffice) is in the workflow before a DOCX
   sample exists. Every check that runs is given a file broken on purpose.
+- **1.1 The items are generated**: bolts in four sizes and five lengths with a nut and a washer
+  each, and four more - 32 rows, enough to run over a page break, without 32 rows of literals.
+  One item has the reduced VAT rate of 7 %, so that an invoice has two rows of VAT.
