@@ -94,13 +94,54 @@ jobs:
         fi
         ls -l "$broken"
 
+    # the downloads are kept between runs: Maven Central answers a runner
+    # with 429 for a while. A file is taken only when its sha256 matches
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/validate-tools
+        key: validate-tools-${{ hashFiles('.github/workflows/validate.yaml') }}
+        restore-keys: validate-tools-
+
+    - name: The tools, pinned
+      env:
+        PDF: ${{ steps.files.outputs.pdf }}
+        XML: ${{ steps.files.outputs.xml }}
+        DOCX: ${{ steps.files.outputs.docx }}
+        SVG: ${{ steps.files.outputs.svg }}
+      run: |
+        dir="$HOME/validate-tools"
+        mkdir -p "$dir"
+        # the file from its URL - a file of Maven Central from its second
+        # host when the first refuses - unless it is there with its sha256
+        fetch() {
+          local file="$dir/$1" url="$2" sha="$3"
+          if [ -f "$file" ] && echo "$sha  $file" | sha256sum -c --quiet - 2>/dev/null; then echo "cached $1"; return; fi
+          rm -f "$file"
+          for u in "$url" "${url/repo1.maven.org/repo.maven.apache.org}"; do
+            if command curl -sSfL --retry 4 --retry-delay 15 --retry-all-errors -o "$file" "$u"; then break; fi
+          done
+          echo "$sha  $file" | sha256sum -c -
+        }
+        if [ "$PDF" = true ]; then
+          fetch mustang.jar "https://repo1.maven.org/maven2/org/mustangproject/Mustang-CLI/$MUSTANG_VERSION/Mustang-CLI-$MUSTANG_VERSION.jar" "$MUSTANG_SHA256"
+        fi
+        if [ "$XML" = true ]; then
+          fetch kosit.jar "https://repo1.maven.org/maven2/org/kosit/validator/$KOSIT_VERSION/validator-$KOSIT_VERSION-standalone.jar" "$KOSIT_SHA256"
+          fetch xrechnung.zip "$XRECHNUNG_CONFIG_URL" "$XRECHNUNG_CONFIG_SHA256"
+        fi
+        if [ "$DOCX" = true ]; then
+          fetch part2.zip "$ECMA_PART2_URL" "$ECMA_PART2_SHA256"
+          fetch part4.zip "$ECMA_PART4_URL" "$ECMA_PART4_SHA256"
+          fetch xml.xsd "$XML_XSD_URL" "$XML_XSD_SHA256"
+        fi
+        if [ "$SVG" = true ]; then
+          fetch fonts-liberation.deb "$FONTS_DEB_URL" "$FONTS_DEB_SHA256"
+        fi
+
     - name: PDF - veraPDF and Mustang
       if: steps.files.outputs.pdf == 'true'
       run: |
-        tools="$RUNNER_TEMP/tools"
-        mkdir -p "$tools"
-        curl -sSfL --retry 6 --retry-delay 20 -o "$tools/mustang.jar" "https://repo1.maven.org/maven2/org/mustangproject/Mustang-CLI/$MUSTANG_VERSION/Mustang-CLI-$MUSTANG_VERSION.jar"
-        echo "$MUSTANG_SHA256  $tools/mustang.jar" | sha256sum -c -
+        tools="$HOME/validate-tools"
         reports="$RUNNER_TEMP/samples/reports"
         mkdir -p "$reports"
         # the report of veraPDF and Mustang on a file; Mustang ends with an
@@ -148,12 +189,8 @@ jobs:
         set -o pipefail
         tools="$RUNNER_TEMP/tools"
         mkdir -p "$tools/xrechnung"
-        curl() { command curl --retry 6 --retry-delay 20 "$@"; }
-        curl -sSfL -o "$tools/kosit.jar" "https://repo1.maven.org/maven2/org/kosit/validator/$KOSIT_VERSION/validator-$KOSIT_VERSION-standalone.jar"
-        echo "$KOSIT_SHA256  $tools/kosit.jar" | sha256sum -c -
-        curl -sSfL -o "$tools/xrechnung.zip" "$XRECHNUNG_CONFIG_URL"
-        echo "$XRECHNUNG_CONFIG_SHA256  $tools/xrechnung.zip" | sha256sum -c -
-        unzip -q "$tools/xrechnung.zip" -d "$tools/xrechnung"
+        cp "$HOME/validate-tools/kosit.jar" "$tools/kosit.jar"
+        unzip -q "$HOME/validate-tools/xrechnung.zip" -d "$tools/xrechnung"
         # the files of the samples: every one acceptable, no error in a report
         files=("$RUNNER_TEMP"/samples/files/*.xml)
         out="$RUNNER_TEMP/samples/reports/kosit"
@@ -184,16 +221,10 @@ jobs:
         git -C "$tools/abap-docx" fetch -q --depth 1 https://github.com/abap-documents/abap-docx "$DOCX_COMMIT"
         git -C "$tools/abap-docx" checkout -q FETCH_HEAD
         python -m pip install --require-hashes --only-binary :all: -r "$tools/abap-docx/.github/scripts/docx-check.requirements.txt"
-        curl() { command curl --retry 6 --retry-delay 20 --retry-all-errors "$@"; }
-        curl -sSfL -o "$tools/part2.zip" "$ECMA_PART2_URL"
-        echo "$ECMA_PART2_SHA256  $tools/part2.zip" | sha256sum -c -
-        curl -sSfL -o "$tools/part4.zip" "$ECMA_PART4_URL"
-        echo "$ECMA_PART4_SHA256  $tools/part4.zip" | sha256sum -c -
-        curl -sSfL -o "$schemas/xml.xsd" "$XML_XSD_URL"
-        echo "$XML_XSD_SHA256  $schemas/xml.xsd" | sha256sum -c -
-        unzip -p "$tools/part4.zip" OfficeOpenXML-XMLSchema-Transitional.zip > "$tools/transitional.zip"
+        cp "$HOME/validate-tools/xml.xsd" "$schemas/xml.xsd"
+        unzip -p "$HOME/validate-tools/part4.zip" OfficeOpenXML-XMLSchema-Transitional.zip > "$tools/transitional.zip"
         unzip -q "$tools/transitional.zip" -d "$schemas/transitional"
-        unzip -p "$tools/part2.zip" OpenPackagingConventions-XMLSchema.zip > "$tools/opc.zip"
+        unzip -p "$HOME/validate-tools/part2.zip" OpenPackagingConventions-XMLSchema.zip > "$tools/opc.zip"
         unzip -q "$tools/opc.zip" -d "$schemas/opc"
         mkdir -p "$RUNNER_TEMP/samples/docx"
         cp "$RUNNER_TEMP"/samples/files/*.docx "$RUNNER_TEMP/samples/docx/"
@@ -208,10 +239,7 @@ jobs:
     - name: SVG - parsed and drawn
       if: steps.files.outputs.svg == 'true'
       run: |
-        deb="$RUNNER_TEMP/fonts-liberation.deb"
-        curl -sSfL --retry 4 -o "$deb" "$FONTS_DEB_URL"
-        echo "$FONTS_DEB_SHA256  $deb" | sha256sum -c -
-        dpkg-deb -x "$deb" "$RUNNER_TEMP/fonts"
+        dpkg-deb -x "$HOME/validate-tools/fonts-liberation.deb" "$RUNNER_TEMP/fonts"
         (cd .github/validate && npm ci)
         node .github/validate/svg-check.mjs "$RUNNER_TEMP/samples/files" \
           --fonts "$RUNNER_TEMP/fonts/usr/share/fonts/truetype/liberation" --pictures "$RUNNER_TEMP/samples/pictures"

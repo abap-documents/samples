@@ -30,6 +30,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PREFIX = 'zabaputil_cl_util_smp_';
+// the data the samples share is no sample
+const DATA = 'zabaputil_cl_util_smp_data.clas.abap';
 const folder = process.argv[2];
 if (!folder) {
   console.error('usage: node .github/scripts/samples-write.mjs <folder>');
@@ -80,7 +82,7 @@ await init.initializeABAP();
 fs.mkdirSync(folder, { recursive: true });
 const list = [];
 const classes = fs.readdirSync(path.join(ROOT, 'src'))
-  .filter((f) => f.startsWith(PREFIX) && f.endsWith('.clas.abap'))
+  .filter((f) => f.startsWith(PREFIX) && f.endsWith('.clas.abap') && f !== DATA)
   .map((f) => f.slice(0, -'.clas.abap'.length))
   .sort();
 for (const name of classes) {
