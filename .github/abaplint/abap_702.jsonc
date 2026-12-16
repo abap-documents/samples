@@ -23,6 +23,11 @@
       "url": "https://github.com/abap-documents/abap-label",
       "branch": "702",
       "files": "/src/**/*.*"
+    },
+    {
+      "url": "https://github.com/abap-documents/abap-chart",
+      "branch": "702",
+      "files": "/src/**/*.*"
     }
   ],
   "syntax": {

@@ -128,7 +128,7 @@ Starts once [abap-label](https://github.com/abap-documents/abap-label) has what 
 
 Starts once [abap-chart](https://github.com/abap-documents/abap-chart) has what it shows.
 
-- [ ] **5.1 `zabaputil_cl_util_smp_chart`.** A report of one page: the revenue per quarter of two
+- [x] **5.1 `zabaputil_cl_util_smp_chart`.** A report of one page: the revenue per quarter of two
   companies as a table of numbers and as a grouped bar chart of the same table. `svg( )` returns
   the chart alone; `run( )` places it on a page of a PDF with abap-pdf, under a heading and
   above the table.

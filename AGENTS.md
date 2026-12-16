@@ -65,6 +65,7 @@ two of them at once, is here.
 | abap-pdf | [abap-util/abap-pdf](https://github.com/abap-util/abap-pdf) | the PDF samples |
 | abap-einvoice | [abap-documents/abap-einvoice](https://github.com/abap-documents/abap-einvoice) | the e-invoice samples |
 | abap-label | [abap-documents/abap-label](https://github.com/abap-documents/abap-label) | the label for a label printer |
+| abap-chart | [abap-documents/abap-chart](https://github.com/abap-documents/abap-chart) | the report with a chart |
 
 A library is added when its first sample is written, in three places: `abaplint.jsonc` and
 `.github/abaplint/abap_cloud.jsonc` (from its `main`), `.github/abaplint/abap_702.jsonc` (from
@@ -77,7 +78,8 @@ say in the change what the library has more.
 ```bash
 npm ci
 npm run lint                  # Standard ABAP (v750), the libraries from their main
-npm run lint:cloud            # ABAP Cloud, and test/ in sync with the test classes
+npm run lint:cloud            # ABAP Cloud
+npm run check                 # both lints, and test/ in sync with the test classes
 npm run auto_transpile        # the libraries at their pinned commits beside src/, ABAP -> JS
 npm run unit                  # the unit tests of the samples in Node.js
 npm test                      # all of the above

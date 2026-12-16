@@ -10,5 +10,9 @@
   "abap-label": {
     "url": "https://github.com/abap-documents/abap-label",
     "commit": "2e0bd6571df4130b7a2329affacd29680bab9cd9"
+  },
+  "abap-chart": {
+    "url": "https://github.com/abap-documents/abap-chart",
+    "commit": "7479096828822efc103b8ebf38605ab1553a15de"
   }
 }

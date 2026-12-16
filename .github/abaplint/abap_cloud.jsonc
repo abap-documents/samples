@@ -20,6 +20,10 @@
     {
       "url": "https://github.com/abap-documents/abap-label",
       "files": "/src/**/*.*"
+    },
+    {
+      "url": "https://github.com/abap-documents/abap-chart",
+      "files": "/src/**/*.*"
     }
   ],
   "syntax": {
