@@ -117,7 +117,7 @@ a template: a sample reads no file, so it builds its template itself.
 
 Starts once [abap-label](https://github.com/abap-documents/abap-label) has what it shows.
 
-- [ ] **4.1 `zabaputil_cl_util_smp_label`.** A shipping label of 100 x 150 mm for a printer of
+- [x] **4.1 `zabaputil_cl_util_smp_label`.** A shipping label of 100 x 150 mm for a printer of
   8 dots per millimetre: sender and recipient of `smp_data`, a GS1-128 with an SSCC, a QR code
   with a tracking address, boxes and lines that divide the label. `run( )` returns the program
   for the printer, `preview( )` the same label as SVG.

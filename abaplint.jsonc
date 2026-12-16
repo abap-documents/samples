@@ -16,6 +16,10 @@
     {
       "url": "https://github.com/abap-documents/abap-einvoice",
       "files": "/src/**/*.*"
+    },
+    {
+      "url": "https://github.com/abap-documents/abap-label",
+      "files": "/src/**/*.*"
     }
   ],
   "syntax": {

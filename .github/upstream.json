@@ -6,5 +6,9 @@
   "abap-einvoice": {
     "url": "https://github.com/abap-documents/abap-einvoice",
     "commit": "5019fbd9b2b062fdf9cada01e8c08b425055d568"
+  },
+  "abap-label": {
+    "url": "https://github.com/abap-documents/abap-label",
+    "commit": "2e0bd6571df4130b7a2329affacd29680bab9cd9"
   }
 }

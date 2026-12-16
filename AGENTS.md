@@ -64,6 +64,7 @@ two of them at once, is here.
 | --- | --- | --- |
 | abap-pdf | [abap-util/abap-pdf](https://github.com/abap-util/abap-pdf) | the PDF samples |
 | abap-einvoice | [abap-documents/abap-einvoice](https://github.com/abap-documents/abap-einvoice) | the e-invoice samples |
+| abap-label | [abap-documents/abap-label](https://github.com/abap-documents/abap-label) | the label for a label printer |
 
 A library is added when its first sample is written, in three places: `abaplint.jsonc` and
 `.github/abaplint/abap_cloud.jsonc` (from its `main`), `.github/abaplint/abap_702.jsonc` (from
@@ -76,10 +77,11 @@ say in the change what the library has more.
 ```bash
 npm ci
 npm run lint                  # Standard ABAP (v750), the libraries from their main
-npm run lint:cloud            # ABAP Cloud
+npm run lint:cloud            # ABAP Cloud, and test/ in sync with the test classes
 npm run auto_transpile        # the libraries at their pinned commits beside src/, ABAP -> JS
 npm run unit                  # the unit tests of the samples in Node.js
 npm test                      # all of the above
+npm run expected              # test/<topic>.<ext> into the test class of the sample
 npm run downport              # rewrites src/ to 7.02 syntax - never commit the result
 ```
 
@@ -167,3 +169,9 @@ Where a task of [TODO.md](TODO.md) left a choice open, what was taken and why.
   and the file with an error is the same with the amount due a cent too high (BR-CO-16).
   `run( )` returns texts, as the task says: the first says what was read, each further one is
   a finding; the optional `with_error` takes the second file.
+- **4.1 The expected program lives in `test/label.zpl`** and `.github/scripts/test-expected.mjs`
+  (taken over from abap-chart) writes it into `expected( )` of the test class; `npm test`
+  checks both are in sync. A unit test cannot read a file on a system, a person can read one
+  in the repository.
+- **4.1 No barcode of the SVG preview is read back**: the task asks for the SVG to be parsed
+  and drawn, and the preview is no proof of print - the printer draws its own symbols.
