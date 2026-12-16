@@ -162,3 +162,8 @@ Where a task of [TODO.md](TODO.md) left a choice open, what was taken and why.
 - **2.1 The invoice as data is a public method of the sample** (`invoice( )`): 2.2 prints the
   same invoice and 2.3 reads it back, and `samples-write` passes it over (a structure is no
   file). Its amounts come from `calculate( )` of abap-einvoice, not from literals.
+- **2.3 The received file is written, not stored**: a sample reads no file, so the "received"
+  XML is the invoice of smp_einv written in UBL - the other syntax than run( ) of smp_einv -
+  and the file with an error is the same with the amount due a cent too high (BR-CO-16).
+  `run( )` returns texts, as the task says: the first says what was read, each further one is
+  a finding; the optional `with_error` takes the second file.
