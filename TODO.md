@@ -79,7 +79,7 @@ without further questions.
   a page break with its header repeated, a sum, a Code 128 with the delivery number.
   *Done when:* a test finds the last item on the second page; the barcode is read back in the
   workflow.
-- [ ] **1.4 `zabaputil_cl_util_smp_pallet`.** A pallet label of 105 x 148 mm as a PDF, at fixed
+- [x] **1.4 `zabaputil_cl_util_smp_pallet`.** A pallet label of 105 x 148 mm as a PDF, at fixed
   positions: a GS1-128 with an SSCC, a Data Matrix, large text.
   *Done when:* both codes are read back in the workflow with the content that went in.
 

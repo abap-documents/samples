@@ -155,3 +155,6 @@ Where a task of [TODO.md](TODO.md) left a choice open, what was taken and why.
   number of pages it reads from the file itself with `zabaputil_cl_util_pdf_reader`.
 - **1.3 The sum of the delivery note** adds up the quantities of every row, whatever their unit
   - a delivery note has no prices, and the items of smp_data have no weight to add up.
+- **1.4 The Data Matrix is a plain one**, not GS1 DataMatrix: abap-pdf encodes ASCII without an
+  FNC1, so it holds the order, the delivery and the pallet as text. The SSCC is the GS1-128;
+  barcodes.json checks its symbology identifier `]C1`.

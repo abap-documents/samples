@@ -1,5 +1,9 @@
 {
   "delivery.pdf": [
-    { "format": "Code128", "text": "80004711" }
+    { "format": "Code128", "symbology": "]C0", "text": "80004711" }
+  ],
+  "pallet.pdf": [
+    { "format": "Code128", "symbology": "]C1", "text": "(00)340123450000000017" },
+    { "format": "DataMatrix", "text": "ORDER 4500012345 DELIVERY 80004711 PALLET 1/2" }
   ]
 }

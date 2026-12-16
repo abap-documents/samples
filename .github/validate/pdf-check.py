@@ -11,7 +11,8 @@ Each <name>.pdf is opened with pdfium (pypdfium2) and on every page
 
 barcodes.json names, per file, the barcodes that have to be read and their
 content as the scanner hands it over (a GS1-128 in the notation with
-parentheses); a file without an entry may have none. With <pictures> the
+parentheses) and, where it is given, the symbology identifier (]C1 for
+GS1-128, ]C0 for a plain Code 128); a file without an entry may have none. With <pictures> the
 first page of every file is written there as <name>.png at 100 dpi - the
 pictures of the README.
 
@@ -50,13 +51,15 @@ def check(path, expected, pictures):
             errors.append(f'page {index + 1}: text leaves the page: {outside.strip()[:60]!r}')
         image = page.render(scale=300 / 72).to_pil()
         for code in zxingcpp.read_barcodes(image):
-            found.append({'page': index + 1, 'format': code.format.name, 'text': code.text})
-            print(f'  page {index + 1}: {code.format.name} {code.text!r}')
+            found.append({'page': index + 1, 'format': code.format.name, 'text': code.text,
+                          'symbology': code.symbology_identifier})
+            print(f'  page {index + 1}: {code.format.name} {code.symbology_identifier} {code.text!r}')
         if index == 0 and pictures:
             page.render(scale=100 / 72).to_pil().save(pictures / f'{path.stem}.png')
     for code in expected:
-        if not any(f['format'] == code['format'] and f['text'] == code['text'] for f in found):
-            errors.append(f"barcode {code['format']} {code['text']!r} not read")
+        if not any(f['format'] == code['format'] and f['text'] == code['text']
+                   and code.get('symbology', f['symbology']) == f['symbology'] for f in found):
+            errors.append(f"barcode {code['format']} {code.get('symbology', '')} {code['text']!r} not read")
     print(f'  {len(doc)} pages, {len(found)} barcodes')
     return errors
 
