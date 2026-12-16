@@ -20,7 +20,7 @@ CLASS zabaputil_cl_util_smp_hello IMPLEMENTATION.
     DATA lo_pdf TYPE REF TO zabaputil_cl_util_pdf.
     lo_pdf = zabaputil_cl_util_pdf=>create( unit = `mm` ).
     lo_pdf->add_page( )->set_font( font = lo_pdf->font( )
-                                   size = 12 )->text( x   = 20
+                                   size = 12 )->text( x   = 300
                                                       y   = 30
                                                       val = `Hello` ).
     result = lo_pdf->render( ).
