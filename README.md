@@ -2,9 +2,9 @@
 
 Sample programs for the libraries of [abap-documents](https://github.com/abap-documents) and
 [abap-pdf](https://github.com/abap-util/abap-pdf): a letter and a delivery note as PDF, a pallet
-label, an e-invoice written and read, an order confirmation from a Word template, a label for a
-label printer and a report with a chart -
-each a small class to copy from.
+label, an e-invoice written, printed as a ZUGFeRD file and read, an order confirmation from a
+Word template, a label for a label printer and a report with a chart - each a small class to copy
+from.
 
 ```abap
 " a letter of two pages, as a PDF
@@ -55,6 +55,15 @@ XML file has no page to show; the KoSIT validator with the configuration of XRec
 both files in the workflow - valid for that validator, which is no assurance that an invoice
 meets the law.
 
+### An invoice as a ZUGFeRD file - abap-pdf, abap-einvoice
+
+`zabaputil_cl_util_smp_zugferd` - the same invoice printed as a PDF a person reads, in the font
+built into abap-pdf, with the XML embedded by `attach_invoice( )` (profile EN 16931); the file is
+a PDF/A-3, and page and XML take their amounts from the same data. Mustang accepts it as a whole
+in the workflow - valid for Mustang, no assurance that an invoice meets the law.
+
+<img width="300" alt="The first page of the ZUGFeRD invoice" src="docs/zugferd.png" />
+
 ### A received invoice - abap-einvoice
 
 `zabaputil_cl_util_smp_einv_in` - an XML read back into data and checked against the rules of
@@ -85,12 +94,6 @@ preview, which is for the layout - not a proof of print.
 and as the table it is drawn from, on one page of a PDF; `svg( )` returns the chart alone.
 
 <img width="300" alt="The page of the report" src="docs/chart.png" />
-
-## Not here yet
-
-**An invoice as a ZUGFeRD file** - the invoice printed as PDF/A with its XML embedded - follows
-when abap-pdf has what it needs (see [TODO.md](TODO.md)): PDF/A embeds every font, abap-pdf embeds
-a TrueType font only from the bytes of a font file, and a sample reads no file.
 
 ## Installation
 

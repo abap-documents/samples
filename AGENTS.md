@@ -193,3 +193,6 @@ Where a task of [TODO.md](TODO.md) left a choice open, what was taken and why.
 - **3.1 No unit price in the table**: with it the description of an item wrapped in the
   160 mm of the page; the amount stays. `template( )` is public, so the template is a second
   file of the sample and is checked as well.
+- **2.2 The font of the ZUGFeRD file** is the one built into abap-pdf
+  (`zabaputil_cl_util_pdf_font_emb`, DejaVu Sans): PDF/A embeds every font, and a sample reads
+  no file. The page shows a unit as a person reads it (pc), the XML its code (H87).
