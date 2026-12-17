@@ -10,7 +10,7 @@
     },
     // the libraries the samples show, from their branch 702, which their downport writes
     {
-      "url": "https://github.com/abap-util/abap-pdf",
+      "url": "https://github.com/abap-documents/abap-pdf",
       "branch": "702",
       "files": "/src/**/*.*"
     },

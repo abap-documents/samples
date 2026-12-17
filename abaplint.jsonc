@@ -10,7 +10,7 @@
     },
     // the libraries the samples show, from their main
     {
-      "url": "https://github.com/abap-util/abap-pdf",
+      "url": "https://github.com/abap-documents/abap-pdf",
       "files": "/src/**/*.*"
     },
     {
