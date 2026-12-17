@@ -90,17 +90,11 @@ Each task starts once abap-einvoice has what it shows.
 - [x] **2.1 `zabaputil_cl_util_smp_einv`.** The invoice of `smp_data` as data, written as an
   XRechnung in the CII syntax. A second method writes the same as UBL.
   *Done when:* both files are valid for the KoSIT validator in the workflow.
-- [ ] **2.2 `zabaputil_cl_util_smp_zugferd`.** The same invoice printed as a PDF with abap-pdf -
+- [x] **2.2 `zabaputil_cl_util_smp_zugferd`.** The same invoice printed as a PDF with abap-pdf -
   letterhead, items, VAT breakdown, totals, payment terms - and its XML embedded with
   `attach_invoice( )`, profile `EN 16931`. The amounts on the page and in the XML come from the
   same data.
   *Done when:* Mustang reports the file valid as a whole in the workflow.
-  *Waits for abap-pdf*, not for abap-einvoice: `attach_invoice( )` makes the file PDF/A, PDF/A
-  embeds every font, and abap-pdf embeds only a TrueType font it is handed as bytes - which a
-  sample, reading no file, does not have. Needed in abap-pdf: a font that can be embedded
-  without a file. abap-einvoice's workflow `zugferd_pdf` prints such files that Mustang accepts,
-  but it reads DejaVuSans.ttf from the disk of the runner and hands its bytes to abap-pdf - a
-  sample cannot do that.
 - [x] **2.3 `zabaputil_cl_util_smp_einv_in`.** An XML read back into data and validated; the
   method returns the findings as a table of texts. A second file with an error built in shows
   a finding.
