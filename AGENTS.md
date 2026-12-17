@@ -8,7 +8,7 @@ their order; [README.md](README.md) says what it is for the reader.
 ## What this repository is
 
 Sample programs for the libraries of [abap-documents](https://github.com/abap-documents) and
-[abap-pdf](https://github.com/abap-util/abap-pdf): how a PDF is printed, an e-invoice written
+[abap-pdf](https://github.com/abap-documents/abap-pdf): how a PDF is printed, an e-invoice written
 and read, a label sent to a label printer, a chart drawn. The libraries stay lean - no demo
 program, no sample data, no dependency on each other; what shows them at work, and what needs
 two of them at once, is here.
@@ -62,7 +62,7 @@ two of them at once, is here.
 
 | Library | Where | Used by |
 | --- | --- | --- |
-| abap-pdf | [abap-util/abap-pdf](https://github.com/abap-util/abap-pdf) | the PDF samples |
+| abap-pdf | [abap-documents/abap-pdf](https://github.com/abap-documents/abap-pdf) | the PDF samples |
 | abap-einvoice | [abap-documents/abap-einvoice](https://github.com/abap-documents/abap-einvoice) | the e-invoice samples |
 | abap-label | [abap-documents/abap-label](https://github.com/abap-documents/abap-label) | the label for a label printer |
 | abap-chart | [abap-documents/abap-chart](https://github.com/abap-documents/abap-chart) | the report with a chart |

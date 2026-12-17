@@ -1,7 +1,7 @@
 # samples
 
 Sample programs for the libraries of [abap-documents](https://github.com/abap-documents) and
-[abap-pdf](https://github.com/abap-util/abap-pdf): a letter and a delivery note as PDF, a pallet
+[abap-pdf](https://github.com/abap-documents/abap-pdf): a letter and a delivery note as PDF, a pallet
 label, an e-invoice written, printed as a ZUGFeRD file and read, an order confirmation from a
 Word template, a label for a label printer and a report with a chart - each a small class to copy
 from.
@@ -98,7 +98,7 @@ and as the table it is drawn from, on one page of a PDF; `svg( )` returns the ch
 ## Installation
 
 With [abapGit](https://abapgit.org), after the libraries the samples need:
-[abap-pdf](https://github.com/abap-util/abap-pdf),
+[abap-pdf](https://github.com/abap-documents/abap-pdf),
 [abap-einvoice](https://github.com/abap-documents/abap-einvoice),
 [abap-docx](https://github.com/abap-documents/abap-docx),
 [abap-label](https://github.com/abap-documents/abap-label) and

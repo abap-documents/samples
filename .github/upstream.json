@@ -1,6 +1,6 @@
 {
   "abap-pdf": {
-    "url": "https://github.com/abap-util/abap-pdf",
+    "url": "https://github.com/abap-documents/abap-pdf",
     "commit": "5a9dc00534174ccafc2680fd6cda1fb28292e3dc"
   },
   "abap-einvoice": {
