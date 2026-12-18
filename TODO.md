@@ -21,8 +21,8 @@ without further questions.
 
 | Object | Name |
 | --- | --- |
-| A sample | `zabaputil_cl_util_smp_<topic>`, at most 30 characters |
-| The data shared by samples | `zabaputil_cl_util_smp_data` |
+| A sample | `zabapdoc_cl_adoc_smp_<topic>`, at most 30 characters |
+| The data shared by samples | `zabapdoc_cl_adoc_smp_data` |
 
 ## Rules that hold for every task
 
@@ -69,17 +69,17 @@ without further questions.
 
 ## 1 - The samples of abap-pdf
 
-- [x] **1.1 `zabaputil_cl_util_smp_data`.** The made-up data the samples share: a seller, a
+- [x] **1.1 `zabapdoc_cl_adoc_smp_data`.** The made-up data the samples share: a seller, a
   buyer, a list of items with quantities and prices, a logo as a small SVG drawn for this
   repository.
-- [x] **1.2 `zabaputil_cl_util_smp_letter`.** A letter of two pages: address field, date,
+- [x] **1.2 `zabapdoc_cl_adoc_smp_letter`.** A letter of two pages: address field, date,
   subject, text that wraps, header with the logo, footer with page x of y.
   *Done when:* a test finds two pages and the subject in the text of the file.
-- [x] **1.3 `zabaputil_cl_util_smp_delivery`.** A delivery note: a table of items that runs over
+- [x] **1.3 `zabapdoc_cl_adoc_smp_delivery`.** A delivery note: a table of items that runs over
   a page break with its header repeated, a sum, a Code 128 with the delivery number.
   *Done when:* a test finds the last item on the second page; the barcode is read back in the
   workflow.
-- [x] **1.4 `zabaputil_cl_util_smp_pallet`.** A pallet label of 105 x 148 mm as a PDF, at fixed
+- [x] **1.4 `zabapdoc_cl_adoc_smp_pallet`.** A pallet label of 105 x 148 mm as a PDF, at fixed
   positions: a GS1-128 with an SSCC, a Data Matrix, large text.
   *Done when:* both codes are read back in the workflow with the content that went in.
 
@@ -87,15 +87,15 @@ without further questions.
 
 Each task starts once abap-einvoice has what it shows.
 
-- [x] **2.1 `zabaputil_cl_util_smp_einv`.** The invoice of `smp_data` as data, written as an
+- [x] **2.1 `zabapdoc_cl_adoc_smp_einv`.** The invoice of `smp_data` as data, written as an
   XRechnung in the CII syntax. A second method writes the same as UBL.
   *Done when:* both files are valid for the KoSIT validator in the workflow.
-- [x] **2.2 `zabaputil_cl_util_smp_zugferd`.** The same invoice printed as a PDF with abap-pdf -
+- [x] **2.2 `zabapdoc_cl_adoc_smp_zugferd`.** The same invoice printed as a PDF with abap-pdf -
   letterhead, items, VAT breakdown, totals, payment terms - and its XML embedded with
   `attach_invoice( )`, profile `EN 16931`. The amounts on the page and in the XML come from the
   same data.
   *Done when:* Mustang reports the file valid as a whole in the workflow.
-- [x] **2.3 `zabaputil_cl_util_smp_einv_in`.** An XML read back into data and validated; the
+- [x] **2.3 `zabapdoc_cl_adoc_smp_einv_in`.** An XML read back into data and validated; the
   method returns the findings as a table of texts. A second file with an error built in shows
   a finding.
   *Done when:* a test gets no finding for the first file and the expected rule for the second.
@@ -105,7 +105,7 @@ Each task starts once abap-einvoice has what it shows.
 Starts once [abap-docx](https://github.com/abap-documents/abap-docx) creates a document without
 a template: a sample reads no file, so it builds its template itself.
 
-- [x] **3.1 `zabaputil_cl_util_smp_docx`.** An order confirmation as a Word document. A first
+- [x] **3.1 `zabapdoc_cl_adoc_smp_docx`.** An order confirmation as a Word document. A first
   method builds the template with `create( )`: the address of the buyer as `{NAME}` and its
   neighbours, the date as `{DATE:date}`, a table with one row between `{#T_ITEMS}` and
   `{/T_ITEMS}`, a paragraph between `{?NOTE}` and `{/NOTE}`. `run( )` fills it with the order of
@@ -117,7 +117,7 @@ a template: a sample reads no file, so it builds its template itself.
 
 Starts once [abap-label](https://github.com/abap-documents/abap-label) has what it shows.
 
-- [x] **4.1 `zabaputil_cl_util_smp_label`.** A shipping label of 100 x 150 mm for a printer of
+- [x] **4.1 `zabapdoc_cl_adoc_smp_label`.** A shipping label of 100 x 150 mm for a printer of
   8 dots per millimetre: sender and recipient of `smp_data`, a GS1-128 with an SSCC, a QR code
   with a tracking address, boxes and lines that divide the label. `run( )` returns the program
   for the printer, `preview( )` the same label as SVG.
@@ -128,7 +128,7 @@ Starts once [abap-label](https://github.com/abap-documents/abap-label) has what 
 
 Starts once [abap-chart](https://github.com/abap-documents/abap-chart) has what it shows.
 
-- [x] **5.1 `zabaputil_cl_util_smp_chart`.** A report of one page: the revenue per quarter of two
+- [x] **5.1 `zabapdoc_cl_adoc_smp_chart`.** A report of one page: the revenue per quarter of two
   companies as a table of numbers and as a grouped bar chart of the same table. `svg( )` returns
   the chart alone; `run( )` places it on a page of a PDF with abap-pdf, under a heading and
   above the table.

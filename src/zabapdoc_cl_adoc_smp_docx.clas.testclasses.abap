@@ -13,9 +13,9 @@ CLASS ltcl_test IMPLEMENTATION.
 
   METHOD name_of_the_buyer.
 
-    DATA(lv_text) = zabaputil_cl_util_docx=>read( zabaputil_cl_util_smp_docx=>run( ) )->text( ).
+    DATA(lv_text) = zabapdoc_cl_adoc_docx=>read( zabapdoc_cl_adoc_smp_docx=>run( ) )->text( ).
 
-    cl_abap_unit_assert=>assert_char_cp( exp = |*{ zabaputil_cl_util_smp_data=>buyer( )-name }*|
+    cl_abap_unit_assert=>assert_char_cp( exp = |*{ zabapdoc_cl_adoc_smp_data=>buyer( )-name }*|
                                          act = lv_text ).
     cl_abap_unit_assert=>assert_char_cp( exp = `*Note: The bolts M10*`
                                          act = lv_text ).
@@ -24,18 +24,18 @@ CLASS ltcl_test IMPLEMENTATION.
 
   METHOD one_row_per_item.
 
-    DATA(lt_table) = zabaputil_cl_util_docx=>read( zabaputil_cl_util_smp_docx=>run( ) )->tables( ).
+    DATA(lt_table) = zabapdoc_cl_adoc_docx=>read( zabapdoc_cl_adoc_smp_docx=>run( ) )->tables( ).
 
     " the header row and a row per item
-    cl_abap_unit_assert=>assert_equals( exp = 1 + lines( zabaputil_cl_util_smp_data=>items( ) )
+    cl_abap_unit_assert=>assert_equals( exp = 1 + lines( zabapdoc_cl_adoc_smp_data=>items( ) )
                                         act = lines( lt_table[ 1 ] ) ).
 
   ENDMETHOD.
 
   METHOD no_placeholder_left.
 
-    DATA(lo_log) = zabaputil_cl_util_docx=>fill_with_log( template = zabaputil_cl_util_smp_docx=>template( )
-                                                          data     = zabaputil_cl_util_smp_docx=>order( ) ).
+    DATA(lo_log) = zabapdoc_cl_adoc_docx=>fill_with_log( template = zabapdoc_cl_adoc_smp_docx=>template( )
+                                                          data     = zabapdoc_cl_adoc_smp_docx=>order( ) ).
 
     cl_abap_unit_assert=>assert_initial( lo_log->missing( ) ).
 

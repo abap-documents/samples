@@ -1,4 +1,4 @@
-CLASS zabaputil_cl_util_smp_letter DEFINITION
+CLASS zabapdoc_cl_adoc_smp_letter DEFINITION
   PUBLIC
   FINAL
   CREATE PUBLIC.
@@ -9,7 +9,7 @@ CLASS zabaputil_cl_util_smp_letter DEFINITION
     " subject, text that wraps and runs on to the next page, the logo in the
     " header and "Page x of y" in the footer.
     "
-    "   DATA(lv_pdf) = zabaputil_cl_util_smp_letter=>run( ).
+    "   DATA(lv_pdf) = zabapdoc_cl_adoc_smp_letter=>run( ).
 
     CONSTANTS subject TYPE string VALUE `Your order 4500012345: delivery in two parts`.
 
@@ -21,12 +21,12 @@ CLASS zabaputil_cl_util_smp_letter DEFINITION
 
     CLASS-METHODS document
       RETURNING
-        VALUE(result) TYPE REF TO zabaputil_cl_util_pdf.
+        VALUE(result) TYPE REF TO zabapdoc_cl_adoc_pdf.
 
     CLASS-METHODS address_field
       IMPORTING
-        layout TYPE REF TO zabaputil_cl_util_pdf_layout
-        pdf    TYPE REF TO zabaputil_cl_util_pdf.
+        layout TYPE REF TO zabapdoc_cl_adoc_pdf_layout
+        pdf    TYPE REF TO zabapdoc_cl_adoc_pdf.
 
     CLASS-METHODS paragraphs
       RETURNING
@@ -35,7 +35,7 @@ CLASS zabaputil_cl_util_smp_letter DEFINITION
 ENDCLASS.
 
 
-CLASS zabaputil_cl_util_smp_letter IMPLEMENTATION.
+CLASS zabapdoc_cl_adoc_smp_letter IMPLEMENTATION.
 
   METHOD run.
 
@@ -45,14 +45,14 @@ CLASS zabaputil_cl_util_smp_letter IMPLEMENTATION.
 
   METHOD document.
 
-    result = zabaputil_cl_util_pdf=>create( unit = `mm` ).
+    result = zabapdoc_cl_adoc_pdf=>create( unit = `mm` ).
     result->set_info( title  = subject
-                      author = zabaputil_cl_util_smp_data=>seller( )-name ).
+                      author = zabapdoc_cl_adoc_smp_data=>seller( )-name ).
 
     " the top margin leaves room for the logo, the bottom one for the footer
-    DATA(lo_layout) = NEW zabaputil_cl_util_pdf_layout( result ).
+    DATA(lo_layout) = NEW zabapdoc_cl_adoc_pdf_layout( result ).
     lo_layout->set_margins( left = 25 top = 30 right = 20 bottom = 25 ).
-    lo_layout->set_header( val   = |{ zabaputil_cl_util_smp_data=>seller( )-email }|
+    lo_layout->set_header( val   = |{ zabapdoc_cl_adoc_smp_data=>seller( )-email }|
                            align = `R` ).
     lo_layout->set_footer( `Page {page} of {pages}` ).
 
@@ -67,11 +67,11 @@ CLASS zabaputil_cl_util_smp_letter IMPLEMENTATION.
       lo_layout->text( val   = lv_paragraph
                        align = `J` ).
     ENDLOOP.
-    lo_layout->add_space( 8 )->text( |Kind regards\n\n{ zabaputil_cl_util_smp_data=>seller( )-name }| ).
+    lo_layout->add_space( 8 )->text( |Kind regards\n\n{ zabapdoc_cl_adoc_smp_data=>seller( )-name }| ).
 
     " header and footer once the number of pages is known, the logo on every page
     lo_layout->finish( ).
-    DATA(lo_logo) = zabaputil_cl_util_pdf_svg=>create( zabaputil_cl_util_smp_data=>logo( ) ).
+    DATA(lo_logo) = zabapdoc_cl_adoc_pdf_svg=>create( zabapdoc_cl_adoc_smp_data=>logo( ) ).
     DO result->page_count( ) TIMES.
       lo_logo->draw( pdf  = result
                      page = result->page( sy-index )
@@ -84,8 +84,8 @@ CLASS zabaputil_cl_util_smp_letter IMPLEMENTATION.
 
   METHOD address_field.
 
-    DATA(ls_seller) = zabaputil_cl_util_smp_data=>seller( ).
-    DATA(ls_buyer) = zabaputil_cl_util_smp_data=>buyer( ).
+    DATA(ls_seller) = zabapdoc_cl_adoc_smp_data=>seller( ).
+    DATA(ls_buyer) = zabapdoc_cl_adoc_smp_data=>buyer( ).
 
     " the return address in small type above the recipient, as a window envelope shows it
     layout->set_y( 45 ).
@@ -97,7 +97,7 @@ CLASS zabaputil_cl_util_smp_letter IMPLEMENTATION.
                                          |{ ls_buyer-post_code } { ls_buyer-city }| ).
 
     layout->set_y( 100 ).
-    layout->text( val   = |{ ls_seller-city }, { zabaputil_cl_util_smp_data=>date DATE = ISO }|
+    layout->text( val   = |{ ls_seller-city }, { zabapdoc_cl_adoc_smp_data=>date DATE = ISO }|
                   align = `R` ).
     layout->add_space( 6 ).
 

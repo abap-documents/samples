@@ -1,4 +1,4 @@
-CLASS zabaputil_cl_util_smp_delivery DEFINITION
+CLASS zabapdoc_cl_adoc_smp_delivery DEFINITION
   PUBLIC
   FINAL
   CREATE PUBLIC.
@@ -10,7 +10,7 @@ CLASS zabaputil_cl_util_smp_delivery DEFINITION
     " added up below it, and the delivery number as a Code 128 that the
     " goods receipt scans.
     "
-    "   DATA(lv_pdf) = zabaputil_cl_util_smp_delivery=>run( ).
+    "   DATA(lv_pdf) = zabapdoc_cl_adoc_smp_delivery=>run( ).
 
     CONSTANTS number TYPE string VALUE `80004711`.
 
@@ -32,27 +32,27 @@ CLASS zabaputil_cl_util_smp_delivery DEFINITION
 
     CLASS-METHODS document
       RETURNING
-        VALUE(result) TYPE REF TO zabaputil_cl_util_pdf.
+        VALUE(result) TYPE REF TO zabapdoc_cl_adoc_pdf.
 
     CLASS-METHODS head
       IMPORTING
-        layout TYPE REF TO zabaputil_cl_util_pdf_layout
-        pdf    TYPE REF TO zabaputil_cl_util_pdf.
+        layout TYPE REF TO zabapdoc_cl_adoc_pdf_layout
+        pdf    TYPE REF TO zabapdoc_cl_adoc_pdf.
 
     CLASS-METHODS items
       IMPORTING
-        layout TYPE REF TO zabaputil_cl_util_pdf_layout
-        pdf    TYPE REF TO zabaputil_cl_util_pdf.
+        layout TYPE REF TO zabapdoc_cl_adoc_pdf_layout
+        pdf    TYPE REF TO zabapdoc_cl_adoc_pdf.
 
     CLASS-METHODS signature
       IMPORTING
-        layout TYPE REF TO zabaputil_cl_util_pdf_layout
-        pdf    TYPE REF TO zabaputil_cl_util_pdf.
+        layout TYPE REF TO zabapdoc_cl_adoc_pdf_layout
+        pdf    TYPE REF TO zabapdoc_cl_adoc_pdf.
 
 ENDCLASS.
 
 
-CLASS zabaputil_cl_util_smp_delivery IMPLEMENTATION.
+CLASS zabapdoc_cl_adoc_smp_delivery IMPLEMENTATION.
 
   METHOD run.
 
@@ -62,11 +62,11 @@ CLASS zabaputil_cl_util_smp_delivery IMPLEMENTATION.
 
   METHOD document.
 
-    result = zabaputil_cl_util_pdf=>create( unit = `mm` ).
+    result = zabapdoc_cl_adoc_pdf=>create( unit = `mm` ).
     result->set_info( title  = |Delivery note { number }|
-                      author = zabaputil_cl_util_smp_data=>seller( )-name ).
+                      author = zabapdoc_cl_adoc_smp_data=>seller( )-name ).
 
-    DATA(lo_layout) = NEW zabaputil_cl_util_pdf_layout( result ).
+    DATA(lo_layout) = NEW zabapdoc_cl_adoc_pdf_layout( result ).
     lo_layout->set_margins( left = 20 top = 20 right = 20 bottom = 20 ).
     lo_layout->set_header( |Delivery note { number }| ).
     lo_layout->set_footer( `Page {page} of {pages}` ).
@@ -82,10 +82,10 @@ CLASS zabaputil_cl_util_smp_delivery IMPLEMENTATION.
 
   METHOD head.
 
-    DATA(ls_seller) = zabaputil_cl_util_smp_data=>seller( ).
-    DATA(ls_buyer) = zabaputil_cl_util_smp_data=>buyer( ).
+    DATA(ls_seller) = zabapdoc_cl_adoc_smp_data=>seller( ).
+    DATA(ls_buyer) = zabapdoc_cl_adoc_smp_data=>buyer( ).
 
-    zabaputil_cl_util_pdf_svg=>create( zabaputil_cl_util_smp_data=>logo( ) )->draw( pdf  = pdf
+    zabapdoc_cl_adoc_pdf_svg=>create( zabapdoc_cl_adoc_smp_data=>logo( ) )->draw( pdf  = pdf
                                                                                     page = layout->page( )
                                                                                     x    = 20
                                                                                     y    = 20
@@ -94,8 +94,8 @@ CLASS zabaputil_cl_util_smp_delivery IMPLEMENTATION.
     " the number as bars and as text: the scanner reads one, a person the other.
     " The bars leave ten modules of quiet zone to the right margin
     DATA(lo_page) = layout->page( ).
-    zabaputil_cl_util_pdf_barcode=>draw_symbol( page = lo_page
-                                                type = zabaputil_cl_util_pdf_barcode=>cs_type-code128
+    zabapdoc_cl_adoc_pdf_barcode=>draw_symbol( page = lo_page
+                                                type = zabapdoc_cl_adoc_pdf_barcode=>cs_type-code128
                                                 val  = number
                                                 x    = 140
                                                 y    = 20
@@ -115,8 +115,8 @@ CLASS zabaputil_cl_util_smp_delivery IMPLEMENTATION.
     layout->set_font( font = pdf->font( )
                       size = 10 )->text( |Ship to:\n{ ls_buyer-name }\n{ ls_buyer-street }\n| &&
                                          |{ ls_buyer-post_code } { ls_buyer-city }| )->add_space( 3 ).
-    layout->text( |Your order { zabaputil_cl_util_smp_data=>order_number }, | &&
-                  |delivered on { zabaputil_cl_util_smp_data=>date DATE = ISO } by { ls_seller-name }| ).
+    layout->text( |Your order { zabapdoc_cl_adoc_smp_data=>order_number }, | &&
+                  |delivered on { zabapdoc_cl_adoc_smp_data=>date DATE = ISO } by { ls_seller-name }| ).
     layout->add_space( 5 ).
 
   ENDMETHOD.
@@ -125,7 +125,7 @@ CLASS zabaputil_cl_util_smp_delivery IMPLEMENTATION.
 
     DATA lt_row TYPE ty_t_row.
 
-    LOOP AT zabaputil_cl_util_smp_data=>items( ) INTO DATA(ls_item).
+    LOOP AT zabapdoc_cl_adoc_smp_data=>items( ) INTO DATA(ls_item).
       INSERT VALUE #( position = ls_item-position
                       number   = ls_item-number
                       name     = ls_item-name
@@ -143,7 +143,7 @@ CLASS zabaputil_cl_util_smp_delivery IMPLEMENTATION.
                    header_font = pdf->font( `Helvetica-Bold` )
                    options     = VALUE #( t_sum      = VALUE #( ( `QUANTITY` ) )
                                           total_text = `Total`
-                                          border     = zabaputil_cl_util_pdf_layout=>cs_border-rows
+                                          border     = zabapdoc_cl_adoc_pdf_layout=>cs_border-rows
                                           zebra      = `F2F2F2` ) ).
 
     signature( layout = layout

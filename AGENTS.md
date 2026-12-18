@@ -15,7 +15,7 @@ two of them at once, is here.
 
 ## What a sample is
 
-- **One class**, `zabaputil_cl_util_smp_<topic>`, at most 30 characters - one thing shown.
+- **One class**, `zabapdoc_cl_adoc_smp_<topic>`, at most 30 characters - one thing shown.
 - **One public static method `run( )`** that returns the file: an `xstring`, or a `string`
   where the format is a text (the program for a label printer, an SVG). No parameter is
   mandatory. A sample that shows a second file has a second public static method for it
@@ -23,7 +23,7 @@ two of them at once, is here.
   the sample's business.
 - **Short enough to read in one go**: a method fits on a screen, what does not is split into
   methods with speaking names; the comments say why, not what.
-- **The data is made up in the class itself** or comes from `zabaputil_cl_util_smp_data`, the
+- **The data is made up in the class itself** or comes from `zabapdoc_cl_adoc_smp_data`, the
   data the samples share. No table is read, so a sample runs on every system right after the
   pull.
 - **A unit test** in the class, and the file it writes is checked by the reference validator
@@ -54,8 +54,8 @@ two of them at once, is here.
 
 | Object | Name |
 | --- | --- |
-| A sample | `zabaputil_cl_util_smp_<topic>` |
-| The data shared by samples | `zabaputil_cl_util_smp_data` |
+| A sample | `zabapdoc_cl_adoc_smp_<topic>` |
+| The data shared by samples | `zabapdoc_cl_adoc_smp_data` |
 | The file of a sample in `validate` | `<topic>.<ext>`, a second file `<topic>-<method>.<ext>` |
 
 ## The libraries
@@ -115,7 +115,7 @@ defect.
 
 ## Adding a sample
 
-1. The class `zabaputil_cl_util_smp_<topic>` with `run( )` and its unit test.
+1. The class `zabapdoc_cl_adoc_smp_<topic>` with `run( )` and its unit test.
 2. When it needs a library that is not there yet: the three places of "The libraries".
 3. When its file carries barcodes: their content in `.github/validate/barcodes.json`; when it
    is a DOCX: the text python-docx reads back in `.github/validate/expected/<name>.txt`.
@@ -134,7 +134,7 @@ Where a task of [TODO.md](TODO.md) left a choice open, what was taken and why.
   `.github/upstream.json` by `.github/scripts/upstream.mjs` into `node/upstream/` and copied
   beside `src/` without their unit tests and without their package - only the tests of the
   samples run.
-- **0.1 The placeholder** `zabaputil_cl_util_smp_hello` prints one line with abap-pdf; it goes
+- **0.1 The placeholder** `zabapdoc_cl_adoc_smp_hello` prints one line with abap-pdf; it goes
   when the first sample is written.
 - **0.2 The downport is committed as `samples`** with `noreply@example.com`, no account of a
   person or of a bot.
@@ -161,7 +161,7 @@ Where a task of [TODO.md](TODO.md) left a choice open, what was taken and why.
 - **1.2 A sample keeps its document in a private method** (`document( )`), and `run( )` renders
   it. The unit test, a local friend, asks the document what the file does not show without
   unpacking it: the content of a page, where a text stands as the hex codes of its font. The
-  number of pages it reads from the file itself with `zabaputil_cl_util_pdf_reader`.
+  number of pages it reads from the file itself with `zabapdoc_cl_adoc_pdf_reader`.
 - **1.3 The sum of the delivery note** adds up the quantities of every row, whatever their unit
   - a delivery note has no prices, and the items of smp_data have no weight to add up.
 - **1.4 The Data Matrix is a plain one**, not GS1 DataMatrix: abap-pdf encodes ASCII without an
@@ -194,5 +194,5 @@ Where a task of [TODO.md](TODO.md) left a choice open, what was taken and why.
   160 mm of the page; the amount stays. `template( )` is public, so the template is a second
   file of the sample and is checked as well.
 - **2.2 The font of the ZUGFeRD file** is the one built into abap-pdf
-  (`zabaputil_cl_util_pdf_font_emb`, DejaVu Sans): PDF/A embeds every font, and a sample reads
+  (`zabapdoc_cl_adoc_pdf_font_emb`, DejaVu Sans): PDF/A embeds every font, and a sample reads
   no file. The page shows a unit as a person reads it (pc), the XML its code (H87).

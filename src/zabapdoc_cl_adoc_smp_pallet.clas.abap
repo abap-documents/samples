@@ -1,4 +1,4 @@
-CLASS zabaputil_cl_util_smp_pallet DEFINITION
+CLASS zabapdoc_cl_adoc_smp_pallet DEFINITION
   PUBLIC
   FINAL
   CREATE PUBLIC.
@@ -10,7 +10,7 @@ CLASS zabaputil_cl_util_smp_pallet DEFINITION
     " order and the delivery, and the serial shipping container code (SSCC)
     " as a GS1-128 that a scanner at the goods receipt books the pallet with.
     "
-    "   DATA(lv_pdf) = zabaputil_cl_util_smp_pallet=>run( ).
+    "   DATA(lv_pdf) = zabapdoc_cl_adoc_smp_pallet=>run( ).
 
     "! The SSCC one digit short: the GS1-128 adds the check digit
     CONSTANTS sscc TYPE string VALUE `(00)34012345000000001`.
@@ -28,22 +28,22 @@ CLASS zabaputil_cl_util_smp_pallet DEFINITION
 
     CLASS-METHODS document
       RETURNING
-        VALUE(result) TYPE REF TO zabaputil_cl_util_pdf.
+        VALUE(result) TYPE REF TO zabapdoc_cl_adoc_pdf.
 
     CLASS-METHODS addresses
       IMPORTING
-        page TYPE REF TO zabaputil_cl_util_pdf_page
-        pdf  TYPE REF TO zabaputil_cl_util_pdf.
+        page TYPE REF TO zabapdoc_cl_adoc_pdf_page
+        pdf  TYPE REF TO zabapdoc_cl_adoc_pdf.
 
     CLASS-METHODS codes
       IMPORTING
-        page TYPE REF TO zabaputil_cl_util_pdf_page
-        pdf  TYPE REF TO zabaputil_cl_util_pdf.
+        page TYPE REF TO zabapdoc_cl_adoc_pdf_page
+        pdf  TYPE REF TO zabapdoc_cl_adoc_pdf.
 
 ENDCLASS.
 
 
-CLASS zabaputil_cl_util_smp_pallet IMPLEMENTATION.
+CLASS zabapdoc_cl_adoc_smp_pallet IMPLEMENTATION.
 
   METHOD run.
 
@@ -53,16 +53,16 @@ CLASS zabaputil_cl_util_smp_pallet IMPLEMENTATION.
 
   METHOD matrix_text.
 
-    result = |ORDER { zabaputil_cl_util_smp_data=>order_number } DELIVERY { zabaputil_cl_util_smp_delivery=>number } PALLET 1/2|.
+    result = |ORDER { zabapdoc_cl_adoc_smp_data=>order_number } DELIVERY { zabapdoc_cl_adoc_smp_delivery=>number } PALLET 1/2|.
 
   ENDMETHOD.
 
   METHOD document.
 
     " a page of the size of the label: width x height in mm
-    result = zabaputil_cl_util_pdf=>create( unit   = `mm`
+    result = zabapdoc_cl_adoc_pdf=>create( unit   = `mm`
                                             format = `105x148` ).
-    result->set_info( title = |Pallet label { zabaputil_cl_util_pdf_barcode=>gs1_text( sscc ) }| ).
+    result->set_info( title = |Pallet label { zabapdoc_cl_adoc_pdf_barcode=>gs1_text( sscc ) }| ).
     DATA(lo_page) = result->add_page( ).
 
     " a frame and three lines divide the label into its fields
@@ -81,8 +81,8 @@ CLASS zabaputil_cl_util_smp_pallet IMPLEMENTATION.
 
   METHOD addresses.
 
-    DATA(ls_seller) = zabaputil_cl_util_smp_data=>seller( ).
-    DATA(ls_buyer) = zabaputil_cl_util_smp_data=>buyer( ).
+    DATA(ls_seller) = zabapdoc_cl_adoc_smp_data=>seller( ).
+    DATA(ls_buyer) = zabapdoc_cl_adoc_smp_data=>buyer( ).
 
     page->set_font( font = pdf->font( )
                     size = 7 )->text( x = 7 y = 9 val = `FROM` ).
@@ -110,10 +110,10 @@ CLASS zabaputil_cl_util_smp_pallet IMPLEMENTATION.
                     size = 28 )->text( x = 7 y = 76 val = `PALLET 1/2` ).
     page->set_font( font = pdf->font( )
                     size = 10 ).
-    page->text( x = 7 y = 86 val = |Order { zabaputil_cl_util_smp_data=>order_number }| ).
-    page->text( x = 7 y = 92 val = |Delivery { zabaputil_cl_util_smp_delivery=>number }| ).
-    zabaputil_cl_util_pdf_barcode=>draw_symbol( page = page
-                                                type = zabaputil_cl_util_pdf_barcode=>cs_type-datamatrix
+    page->text( x = 7 y = 86 val = |Order { zabapdoc_cl_adoc_smp_data=>order_number }| ).
+    page->text( x = 7 y = 92 val = |Delivery { zabapdoc_cl_adoc_smp_delivery=>number }| ).
+    zabapdoc_cl_adoc_pdf_barcode=>draw_symbol( page = page
+                                                type = zabapdoc_cl_adoc_pdf_barcode=>cs_type-datamatrix
                                                 val  = matrix_text( )
                                                 x    = 74
                                                 y    = 68
@@ -123,8 +123,8 @@ CLASS zabaputil_cl_util_smp_pallet IMPLEMENTATION.
     " the SSCC: the bars with ten modules of quiet zone on either side, its text below
     page->set_font( font = pdf->font( )
                     size = 8 )->text( x = 7 y = 105 val = `SSCC` ).
-    zabaputil_cl_util_pdf_barcode=>draw_symbol( page = page
-                                                type = zabaputil_cl_util_pdf_barcode=>cs_type-code128
+    zabapdoc_cl_adoc_pdf_barcode=>draw_symbol( page = page
+                                                type = zabapdoc_cl_adoc_pdf_barcode=>cs_type-code128
                                                 val  = sscc
                                                 x    = 12
                                                 y    = 109
@@ -133,7 +133,7 @@ CLASS zabaputil_cl_util_smp_pallet IMPLEMENTATION.
     page->set_font( font = pdf->font( )
                     size = 11 )->text( x     = '52.5'
                                        y     = 139
-                                       val   = zabaputil_cl_util_pdf_barcode=>gs1_text( sscc )
+                                       val   = zabapdoc_cl_adoc_pdf_barcode=>gs1_text( sscc )
                                        align = `C` ).
 
   ENDMETHOD.

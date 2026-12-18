@@ -3,7 +3,7 @@
  * samples-write - the file of every sample, written with the transpiled
  * classes (run `npm run auto_transpile` first), for the workflow validate.
  *
- * A sample is a class zabaputil_cl_util_smp_<topic> under src/. Every public
+ * A sample is a class zabapdoc_cl_adoc_smp_<topic> under src/. Every public
  * static method of it that returns something and needs no parameter is
  * called: run( ) is the file of the sample, another method a second file
  * (ubl( ), preview( ), svg( )). What comes back as an xstring or a string is
@@ -29,9 +29,9 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const PREFIX = 'zabaputil_cl_util_smp_';
+const PREFIX = 'zabapdoc_cl_adoc_smp_';
 // the data the samples share is no sample
-const DATA = 'zabaputil_cl_util_smp_data.clas.abap';
+const DATA = 'zabapdoc_cl_adoc_smp_data.clas.abap';
 const folder = process.argv[2];
 if (!folder) {
   console.error('usage: node .github/scripts/samples-write.mjs <folder>');

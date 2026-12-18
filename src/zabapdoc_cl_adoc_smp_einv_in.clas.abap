@@ -1,4 +1,4 @@
-CLASS zabaputil_cl_util_smp_einv_in DEFINITION
+CLASS zabapdoc_cl_adoc_smp_einv_in DEFINITION
   PUBLIC
   FINAL
   CREATE PUBLIC.
@@ -10,7 +10,7 @@ CLASS zabaputil_cl_util_smp_einv_in DEFINITION
     " file is the invoice of smp_einv in UBL; with_error = abap_true takes
     " one whose amount due is a cent too high - and the finding says so.
     "
-    "   DATA(lt_text) = zabaputil_cl_util_smp_einv_in=>run( ).
+    "   DATA(lt_text) = zabapdoc_cl_adoc_smp_einv_in=>run( ).
     "
     " The first line says what was read, every further line is a finding.
 
@@ -31,20 +31,20 @@ CLASS zabaputil_cl_util_smp_einv_in DEFINITION
 ENDCLASS.
 
 
-CLASS zabaputil_cl_util_smp_einv_in IMPLEMENTATION.
+CLASS zabapdoc_cl_adoc_smp_einv_in IMPLEMENTATION.
 
   METHOD run.
 
     DATA(lv_xml) = received( with_error ).
 
     " the syntax - CII or UBL - is told by the root element
-    DATA(ls_invoice) = zabaputil_cl_util_einv=>read( lv_xml ).
+    DATA(ls_invoice) = zabapdoc_cl_adoc_einv=>read( lv_xml ).
     INSERT |{ ls_invoice-number } of { ls_invoice-issue_date DATE = ISO } from { ls_invoice-seller-name }: | &&
            |{ lines( ls_invoice-t_line ) } lines, { ls_invoice-totals-due } { ls_invoice-currency } due|
            INTO TABLE result.
 
     " the profile is taken from the specification identifier of the file
-    LOOP AT zabaputil_cl_util_einv=>validate( lv_xml ) INTO DATA(ls_finding).
+    LOOP AT zabapdoc_cl_adoc_einv=>validate( lv_xml ) INTO DATA(ls_finding).
       INSERT |{ ls_finding-rule } ({ ls_finding-severity }, { ls_finding-term } { ls_finding-path }): { ls_finding-text }|
              INTO TABLE result.
     ENDLOOP.
@@ -53,14 +53,14 @@ CLASS zabaputil_cl_util_smp_einv_in IMPLEMENTATION.
 
   METHOD received.
 
-    DATA(ls_invoice) = zabaputil_cl_util_smp_einv=>invoice( ).
+    DATA(ls_invoice) = zabapdoc_cl_adoc_smp_einv=>invoice( ).
     IF with_error = abap_true.
       " a cent too much: the amount due is no longer the total less what was paid
       ls_invoice-totals-due = ls_invoice-totals-due + `0.01`.
     ENDIF.
-    result = zabaputil_cl_util_einv=>write( invoice = ls_invoice
-                                            syntax  = zabaputil_cl_util_einv=>syntaxes-ubl
-                                            profile = zabaputil_cl_util_einv=>profiles-xrechnung ).
+    result = zabapdoc_cl_adoc_einv=>write( invoice = ls_invoice
+                                            syntax  = zabapdoc_cl_adoc_einv=>syntaxes-ubl
+                                            profile = zabapdoc_cl_adoc_einv=>profiles-xrechnung ).
 
   ENDMETHOD.
 

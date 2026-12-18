@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*
  * test-expected - the expected files of the unit tests, test/<topic>.<ext>,
- * into the test class of the sample zabaputil_cl_util_smp_<topic>.
+ * into the test class of the sample zabapdoc_cl_adoc_smp_<topic>.
  *
  * An ABAP unit test cannot read a file of the repository - on an SAP system
  * abapGit installs src/ only. So an expected file lives in test/, where a
@@ -41,7 +41,7 @@ const files = fs.existsSync(DIR) ? fs.readdirSync(DIR).filter((f) => /^[a-z0-9_]
 let differ = 0;
 for (const file of files) {
   const topic = file.slice(0, file.indexOf('.'));
-  const testclass = path.join(ROOT, 'src', `zabaputil_cl_util_smp_${topic}.clas.testclasses.abap`);
+  const testclass = path.join(ROOT, 'src', `zabapdoc_cl_adoc_smp_${topic}.clas.testclasses.abap`);
   if (!fs.existsSync(testclass)) throw new Error(`test-expected: ${file} has no sample ${topic}`);
   const text = fs.readFileSync(path.join(DIR, file), 'utf8');
   if (!text.endsWith('\n')) throw new Error(`test-expected: ${file} has no line feed at the end`);

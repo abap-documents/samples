@@ -1,4 +1,4 @@
-CLASS zabaputil_cl_util_smp_chart DEFINITION
+CLASS zabapdoc_cl_adoc_smp_chart DEFINITION
   PUBLIC
   FINAL
   CREATE PUBLIC.
@@ -10,7 +10,7 @@ CLASS zabaputil_cl_util_smp_chart DEFINITION
     " numbers it is drawn from. svg( ) returns the chart alone; run( ) places
     " it on a page of a PDF, under a heading and above the table.
     "
-    "   DATA(lv_pdf) = zabaputil_cl_util_smp_chart=>run( ).
+    "   DATA(lv_pdf) = zabapdoc_cl_adoc_smp_chart=>run( ).
 
     CONSTANTS title TYPE string VALUE `Revenue per quarter 2026`.
 
@@ -41,12 +41,12 @@ CLASS zabaputil_cl_util_smp_chart DEFINITION
 
     CLASS-METHODS document
       RETURNING
-        VALUE(result) TYPE REF TO zabaputil_cl_util_pdf.
+        VALUE(result) TYPE REF TO zabapdoc_cl_adoc_pdf.
 
 ENDCLASS.
 
 
-CLASS zabaputil_cl_util_smp_chart IMPLEMENTATION.
+CLASS zabapdoc_cl_adoc_smp_chart IMPLEMENTATION.
 
   METHOD run.
 
@@ -66,12 +66,12 @@ CLASS zabaputil_cl_util_smp_chart IMPLEMENTATION.
   METHOD svg.
 
     " one series per value component of the table: grouped bars
-    result = zabaputil_cl_util_chart=>svg(
+    result = zabapdoc_cl_adoc_chart=>svg(
       data   = revenue( )
-      config = VALUE #( type     = zabaputil_cl_util_chart=>type-bar
+      config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-bar
                         category = `QUARTER`
-                        t_series = VALUE #( ( field = `ACME`    label = zabaputil_cl_util_smp_data=>seller( )-name )
-                                            ( field = `EXAMPLE` label = zabaputil_cl_util_smp_data=>buyer( )-name ) )
+                        t_series = VALUE #( ( field = `ACME`    label = zabapdoc_cl_adoc_smp_data=>seller( )-name )
+                                            ( field = `EXAMPLE` label = zabapdoc_cl_adoc_smp_data=>buyer( )-name ) )
                         title    = title
                         y_title  = `Thousand EUR`
                         format   = VALUE #( group = `,` ) ) ).
@@ -80,21 +80,21 @@ CLASS zabaputil_cl_util_smp_chart IMPLEMENTATION.
 
   METHOD document.
 
-    result = zabaputil_cl_util_pdf=>create( unit = `mm` ).
+    result = zabapdoc_cl_adoc_pdf=>create( unit = `mm` ).
     result->set_info( title = title ).
 
-    DATA(lo_layout) = NEW zabaputil_cl_util_pdf_layout( result ).
+    DATA(lo_layout) = NEW zabapdoc_cl_adoc_pdf_layout( result ).
     lo_layout->set_margins( left = 20 top = 20 right = 20 bottom = 20 ).
     lo_layout->set_font( font = result->font( `Helvetica-Bold` )
                          size = 16 )->text( `Quarterly report` ).
     lo_layout->set_font( font = result->font( )
-                         size = 10 )->text( |{ zabaputil_cl_util_smp_data=>seller( )-name } and | &&
-                                            |{ zabaputil_cl_util_smp_data=>buyer( )-name }, revenue in thousand EUR| ).
+                         size = 10 )->text( |{ zabapdoc_cl_adoc_smp_data=>seller( )-name } and | &&
+                                            |{ zabapdoc_cl_adoc_smp_data=>buyer( )-name }, revenue in thousand EUR| ).
     lo_layout->add_space( 4 ).
 
     " the chart is 640 x 400: 170 mm wide, as high as that makes it
     DATA(lv_top) = lo_layout->y( ).
-    zabaputil_cl_util_pdf_svg=>create( svg( ) )->draw( pdf  = result
+    zabapdoc_cl_adoc_pdf_svg=>create( svg( ) )->draw( pdf  = result
                                                        page = lo_layout->page( )
                                                        x    = 20
                                                        y    = lv_top
@@ -102,12 +102,12 @@ CLASS zabaputil_cl_util_smp_chart IMPLEMENTATION.
     lo_layout->set_y( lv_top + 170 * 400 / 640 + 6 ).
 
     lo_layout->table( columns     = VALUE #( ( name = `QUARTER` title = `Quarter` )
-                                             ( name = `ACME`    title = zabaputil_cl_util_smp_data=>seller( )-name align = `R` )
-                                             ( name = `EXAMPLE` title = zabaputil_cl_util_smp_data=>buyer( )-name align = `R` ) )
+                                             ( name = `ACME`    title = zabapdoc_cl_adoc_smp_data=>seller( )-name align = `R` )
+                                             ( name = `EXAMPLE` title = zabapdoc_cl_adoc_smp_data=>buyer( )-name align = `R` ) )
                       rows        = revenue( )
                       header_font = result->font( `Helvetica-Bold` )
                       options     = VALUE #( t_sum  = VALUE #( ( `ACME` ) ( `EXAMPLE` ) )
-                                             border = zabaputil_cl_util_pdf_layout=>cs_border-rows ) ).
+                                             border = zabapdoc_cl_adoc_pdf_layout=>cs_border-rows ) ).
 
   ENDMETHOD.
 

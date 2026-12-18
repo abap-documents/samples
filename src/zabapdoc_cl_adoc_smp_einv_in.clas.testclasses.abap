@@ -12,7 +12,7 @@ CLASS ltcl_test IMPLEMENTATION.
 
   METHOD valid_file.
 
-    DATA(lt_text) = zabaputil_cl_util_smp_einv_in=>run( ).
+    DATA(lt_text) = zabapdoc_cl_adoc_smp_einv_in=>run( ).
 
     " what was read, and no finding
     cl_abap_unit_assert=>assert_equals( exp = 1
@@ -24,7 +24,7 @@ CLASS ltcl_test IMPLEMENTATION.
 
   METHOD file_with_error.
 
-    DATA(lt_text) = zabaputil_cl_util_smp_einv_in=>run( abap_true ).
+    DATA(lt_text) = zabapdoc_cl_adoc_smp_einv_in=>run( abap_true ).
 
     cl_abap_unit_assert=>assert_equals( exp = 2
                                         act = lines( lt_text ) ).
