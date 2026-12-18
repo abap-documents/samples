@@ -1,4 +1,4 @@
-CLASS zabaputil_cl_util_smp_zugferd DEFINITION
+CLASS zabapdoc_cl_adoc_smp_zugferd DEFINITION
   PUBLIC
   FINAL
   CREATE PUBLIC.
@@ -12,7 +12,7 @@ CLASS zabaputil_cl_util_smp_zugferd DEFINITION
     " CII is embedded with attach_invoice( ), profile EN 16931, which makes
     " the file a PDF/A-3. Page and XML take their amounts from the same data.
     "
-    "   DATA(lv_pdf) = zabaputil_cl_util_smp_zugferd=>run( ).
+    "   DATA(lv_pdf) = zabapdoc_cl_adoc_smp_zugferd=>run( ).
 
     CLASS-METHODS run
       RETURNING
@@ -22,49 +22,49 @@ CLASS zabaputil_cl_util_smp_zugferd DEFINITION
 
     CLASS-METHODS document
       IMPORTING
-        invoice       TYPE zabaputil_cl_util_einv=>ty_s_invoice
+        invoice       TYPE zabapdoc_cl_adoc_einv=>ty_s_invoice
       RETURNING
-        VALUE(result) TYPE REF TO zabaputil_cl_util_pdf.
+        VALUE(result) TYPE REF TO zabapdoc_cl_adoc_pdf.
 
     CLASS-METHODS letterhead
       IMPORTING
-        invoice TYPE zabaputil_cl_util_einv=>ty_s_invoice
-        layout  TYPE REF TO zabaputil_cl_util_pdf_layout
-        pdf     TYPE REF TO zabaputil_cl_util_pdf.
+        invoice TYPE zabapdoc_cl_adoc_einv=>ty_s_invoice
+        layout  TYPE REF TO zabapdoc_cl_adoc_pdf_layout
+        pdf     TYPE REF TO zabapdoc_cl_adoc_pdf.
 
     CLASS-METHODS lines
       IMPORTING
-        invoice TYPE zabaputil_cl_util_einv=>ty_s_invoice
-        layout  TYPE REF TO zabaputil_cl_util_pdf_layout
-        bold    TYPE REF TO zabaputil_if_util_pdf_font.
+        invoice TYPE zabapdoc_cl_adoc_einv=>ty_s_invoice
+        layout  TYPE REF TO zabapdoc_cl_adoc_pdf_layout
+        bold    TYPE REF TO zabapdoc_if_adoc_pdf_font.
 
     CLASS-METHODS totals
       IMPORTING
-        invoice TYPE zabaputil_cl_util_einv=>ty_s_invoice
-        layout  TYPE REF TO zabaputil_cl_util_pdf_layout
-        bold    TYPE REF TO zabaputil_if_util_pdf_font.
+        invoice TYPE zabapdoc_cl_adoc_einv=>ty_s_invoice
+        layout  TYPE REF TO zabapdoc_cl_adoc_pdf_layout
+        bold    TYPE REF TO zabapdoc_if_adoc_pdf_font.
 
     "! An amount as the page shows it: two decimals and the currency
     CLASS-METHODS amount
       IMPORTING
-        val           TYPE zabaputil_cl_util_einv=>ty_amount
+        val           TYPE zabapdoc_cl_adoc_einv=>ty_amount
       RETURNING
         VALUE(result) TYPE string.
 
 ENDCLASS.
 
 
-CLASS zabaputil_cl_util_smp_zugferd IMPLEMENTATION.
+CLASS zabapdoc_cl_adoc_smp_zugferd IMPLEMENTATION.
 
   METHOD run.
 
-    DATA(ls_invoice) = zabaputil_cl_util_smp_einv=>invoice( ).
+    DATA(ls_invoice) = zabapdoc_cl_adoc_smp_einv=>invoice( ).
     DATA(lo_pdf) = document( ls_invoice ).
 
     " the XML of the same data; attach_invoice( ) makes the file PDF/A-3
-    lo_pdf->attach_invoice( xml   = zabaputil_cl_util_einv=>write( invoice = ls_invoice
-                                                                    syntax  = zabaputil_cl_util_einv=>syntaxes-cii
-                                                                    profile = zabaputil_cl_util_einv=>profiles-en16931 )
+    lo_pdf->attach_invoice( xml   = zabapdoc_cl_adoc_einv=>write( invoice = ls_invoice
+                                                                    syntax  = zabapdoc_cl_adoc_einv=>syntaxes-cii
+                                                                    profile = zabapdoc_cl_adoc_einv=>profiles-en16931 )
                             level = `EN 16931` ).
     result = lo_pdf->render( ).
 
@@ -72,15 +72,15 @@ CLASS zabaputil_cl_util_smp_zugferd IMPLEMENTATION.
 
   METHOD document.
 
-    result = zabaputil_cl_util_pdf=>create( unit = `mm` ).
+    result = zabapdoc_cl_adoc_pdf=>create( unit = `mm` ).
     result->set_info( title  = |Invoice { invoice-number }|
                       author = invoice-seller-name ).
 
     " PDF/A embeds every font: the one built into abap-pdf, no file
-    DATA(lo_regular) = result->font_ttf( zabaputil_cl_util_pdf_font_emb=>regular( ) ).
-    DATA(lo_bold) = result->font_ttf( zabaputil_cl_util_pdf_font_emb=>bold( ) ).
+    DATA(lo_regular) = result->font_ttf( zabapdoc_cl_adoc_pdf_font_emb=>regular( ) ).
+    DATA(lo_bold) = result->font_ttf( zabapdoc_cl_adoc_pdf_font_emb=>bold( ) ).
 
-    DATA(lo_layout) = NEW zabaputil_cl_util_pdf_layout( result ).
+    DATA(lo_layout) = NEW zabapdoc_cl_adoc_pdf_layout( result ).
     lo_layout->set_margins( left = 20 top = 20 right = 20 bottom = 20 ).
     lo_layout->set_font_styles( bold = lo_bold ).
     lo_layout->set_footer( |Invoice { invoice-number } - page \{page\} of \{pages\}| ).
@@ -107,13 +107,13 @@ CLASS zabaputil_cl_util_smp_zugferd IMPLEMENTATION.
     DATA(ls_buyer) = invoice-buyer.
 
     " the logo with its text in the bold cut of the built-in font
-    zabaputil_cl_util_pdf_svg=>create( zabaputil_cl_util_smp_data=>logo( ) )->draw(
+    zabapdoc_cl_adoc_pdf_svg=>create( zabapdoc_cl_adoc_smp_data=>logo( ) )->draw(
       pdf  = pdf
       page = layout->page( )
       x    = 20
       y    = 20
       h    = 12
-      font = pdf->font_ttf( zabaputil_cl_util_pdf_font_emb=>bold( ) ) ).
+      font = pdf->font_ttf( zabapdoc_cl_adoc_pdf_font_emb=>bold( ) ) ).
 
     layout->set_y( 38 ).
     layout->text( |{ ls_seller-name }, { ls_seller-address-line1 }, { ls_seller-address-post_code } { ls_seller-address-city }| &&
@@ -130,10 +130,10 @@ CLASS zabaputil_cl_util_smp_zugferd IMPLEMENTATION.
 
   METHOD lines.
 
-    DATA lt_row TYPE zabaputil_cl_util_pdf_layout=>ty_t_text_row.
+    DATA lt_row TYPE zabapdoc_cl_adoc_pdf_layout=>ty_t_text_row.
 
     " the XML has the code of a unit (H87), the page the unit a person reads (pc)
-    DATA(lt_item) = zabaputil_cl_util_smp_data=>items( ).
+    DATA(lt_item) = zabapdoc_cl_adoc_smp_data=>items( ).
     LOOP AT invoice-t_line INTO DATA(ls_line).
       DATA(lv_unit) = VALUE #( lt_item[ unit = ls_line-unit ]-unit_text DEFAULT ls_line-unit ).
       INSERT VALUE #( ( ls_line-id )
@@ -152,14 +152,14 @@ CLASS zabaputil_cl_util_smp_zugferd IMPLEMENTATION.
                                                ( title = `Net amount`  width = 26 align = `R` ) )
                         rows        = lt_row
                         header_font = bold
-                        options     = VALUE #( border = zabaputil_cl_util_pdf_layout=>cs_border-rows ) ).
+                        options     = VALUE #( border = zabapdoc_cl_adoc_pdf_layout=>cs_border-rows ) ).
     layout->add_space( 4 ).
 
   ENDMETHOD.
 
   METHOD totals.
 
-    DATA lt_row TYPE zabaputil_cl_util_pdf_layout=>ty_t_text_row.
+    DATA lt_row TYPE zabapdoc_cl_adoc_pdf_layout=>ty_t_text_row.
 
     " the VAT breakdown, one row per category and rate
     LOOP AT invoice-t_vat INTO DATA(ls_vat).
@@ -171,7 +171,7 @@ CLASS zabaputil_cl_util_smp_zugferd IMPLEMENTATION.
                                            ( title = `VAT`  width = 30 align = `R` ) )
                         rows    = lt_row
                         header_font = bold
-                        options = VALUE #( border = zabaputil_cl_util_pdf_layout=>cs_border-rows ) ).
+                        options = VALUE #( border = zabapdoc_cl_adoc_pdf_layout=>cs_border-rows ) ).
     layout->add_space( 3 ).
 
     layout->text( val   = |Total without VAT { amount( invoice-totals-net_total ) }\n| &&

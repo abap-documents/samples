@@ -1,4 +1,4 @@
-CLASS zabaputil_cl_util_smp_data DEFINITION
+CLASS zabapdoc_cl_adoc_smp_data DEFINITION
   PUBLIC
   FINAL
   CREATE PUBLIC.
@@ -80,7 +80,7 @@ CLASS zabaputil_cl_util_smp_data DEFINITION
 ENDCLASS.
 
 
-CLASS zabaputil_cl_util_smp_data IMPLEMENTATION.
+CLASS zabapdoc_cl_adoc_smp_data IMPLEMENTATION.
 
   METHOD seller.
 

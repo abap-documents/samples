@@ -54,7 +54,7 @@ env:
   # abap-docx at the commit whose docx-check.py, docx-broken.py, their
   # requirements, the schemas of ECMA-376 and LibreOffice below check a DOCX
   # file - as abap-docx pins them
-  DOCX_COMMIT: '984d966cb83aee9d3547bc0fe4658b1443a2a974'
+  DOCX_COMMIT: 'f2a6ba1675c0f96e5c1c78b2a81264a0e580f105'
   ECMA_PART2_URL: 'https://ecma-international.org/wp-content/uploads/ECMA-376-2_5th_edition_december_2021.zip'
   ECMA_PART2_SHA256: '1d489dc491168ea1f9e9a59063acc8dd5f02b4ad1d21aa7ec19ba9a58d020c70'
   ECMA_PART4_URL: 'https://ecma-international.org/wp-content/uploads/ECMA-376-4_5th_edition_december_2016.zip'

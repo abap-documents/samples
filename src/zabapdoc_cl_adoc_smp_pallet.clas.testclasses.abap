@@ -7,13 +7,13 @@ CLASS ltcl_test DEFINITION FINAL
 
 ENDCLASS.
 
-CLASS zabaputil_cl_util_smp_pallet DEFINITION LOCAL FRIENDS ltcl_test.
+CLASS zabapdoc_cl_adoc_smp_pallet DEFINITION LOCAL FRIENDS ltcl_test.
 
 CLASS ltcl_test IMPLEMENTATION.
 
   METHOD one_page_of_the_label.
 
-    DATA(lo_file) = NEW zabaputil_cl_util_pdf_reader( zabaputil_cl_util_smp_pallet=>run( ) ).
+    DATA(lo_file) = NEW zabapdoc_cl_adoc_pdf_reader( zabapdoc_cl_adoc_smp_pallet=>run( ) ).
 
     cl_abap_unit_assert=>assert_equals( exp = 1
                                         act = lo_file->page_count( ) ).
@@ -27,7 +27,7 @@ CLASS ltcl_test IMPLEMENTATION.
 
   METHOD sscc_with_check_digit.
 
-    DATA(lo_pdf) = zabaputil_cl_util_smp_pallet=>document( ).
+    DATA(lo_pdf) = zabapdoc_cl_adoc_smp_pallet=>document( ).
 
     cl_abap_unit_assert=>assert_char_cp( exp = |*{ lo_pdf->font( )->encode( `(00)340123450000000017` ) }*|
                                          act = lo_pdf->page( 1 )->content( ) ).

@@ -7,18 +7,18 @@ CLASS ltcl_test DEFINITION FINAL
 
 ENDCLASS.
 
-CLASS zabaputil_cl_util_smp_zugferd DEFINITION LOCAL FRIENDS ltcl_test.
+CLASS zabapdoc_cl_adoc_smp_zugferd DEFINITION LOCAL FRIENDS ltcl_test.
 
 CLASS ltcl_test IMPLEMENTATION.
 
   METHOD amount_due_on_the_page.
 
     " the amount the XML says is due, as the page writes it in the built-in bold font
-    DATA(ls_invoice) = zabaputil_cl_util_einv=>read( zabaputil_cl_util_einv=>write(
-                                                       invoice = zabaputil_cl_util_smp_einv=>invoice( )
-                                                       profile = zabaputil_cl_util_einv=>profiles-en16931 ) ).
-    DATA(lo_pdf) = zabaputil_cl_util_smp_zugferd=>document( zabaputil_cl_util_smp_einv=>invoice( ) ).
-    DATA(lv_due) = lo_pdf->font_ttf( zabaputil_cl_util_pdf_font_emb=>bold( ) )->encode(
+    DATA(ls_invoice) = zabapdoc_cl_adoc_einv=>read( zabapdoc_cl_adoc_einv=>write(
+                                                       invoice = zabapdoc_cl_adoc_smp_einv=>invoice( )
+                                                       profile = zabapdoc_cl_adoc_einv=>profiles-en16931 ) ).
+    DATA(lo_pdf) = zabapdoc_cl_adoc_smp_zugferd=>document( zabapdoc_cl_adoc_smp_einv=>invoice( ) ).
+    DATA(lv_due) = lo_pdf->font_ttf( zabapdoc_cl_adoc_pdf_font_emb=>bold( ) )->encode(
                      |{ ls_invoice-totals-due DECIMALS = 2 } EUR| ).
 
     " the hex codes without the brackets of the operand: the amount is a part of its line
@@ -30,8 +30,8 @@ CLASS ltcl_test IMPLEMENTATION.
 
   METHOD invoice_attached.
 
-    DATA(lv_pdf) = zabaputil_cl_util_smp_zugferd=>run( ).
-    DATA(lv_file) = zabaputil_cl_util_pdf_reader=>text_of( data = lv_pdf
+    DATA(lv_pdf) = zabapdoc_cl_adoc_smp_zugferd=>run( ).
+    DATA(lv_file) = zabapdoc_cl_adoc_pdf_reader=>text_of( data = lv_pdf
                                                            off  = 0
                                                            len  = xstrlen( lv_pdf ) ).
 

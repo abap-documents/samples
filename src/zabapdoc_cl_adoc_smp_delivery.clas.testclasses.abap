@@ -7,14 +7,14 @@ CLASS ltcl_test DEFINITION FINAL
 
 ENDCLASS.
 
-CLASS zabaputil_cl_util_smp_delivery DEFINITION LOCAL FRIENDS ltcl_test.
+CLASS zabapdoc_cl_adoc_smp_delivery DEFINITION LOCAL FRIENDS ltcl_test.
 
 CLASS ltcl_test IMPLEMENTATION.
 
   METHOD last_item_on_page_2.
 
-    DATA(lo_pdf) = zabaputil_cl_util_smp_delivery=>document( ).
-    DATA(lt_item) = zabaputil_cl_util_smp_data=>items( ).
+    DATA(lo_pdf) = zabapdoc_cl_adoc_smp_delivery=>document( ).
+    DATA(lt_item) = zabapdoc_cl_adoc_smp_data=>items( ).
     " a text is written as the hex codes of its font
     DATA(lv_last) = lo_pdf->font( )->encode( lt_item[ lines( lt_item ) ]-name ).
 
@@ -27,7 +27,7 @@ CLASS ltcl_test IMPLEMENTATION.
 
   METHOD two_pages.
 
-    DATA(lo_file) = NEW zabaputil_cl_util_pdf_reader( zabaputil_cl_util_smp_delivery=>run( ) ).
+    DATA(lo_file) = NEW zabapdoc_cl_adoc_pdf_reader( zabapdoc_cl_adoc_smp_delivery=>run( ) ).
 
     cl_abap_unit_assert=>assert_equals( exp = 2
                                         act = lo_file->page_count( ) ).

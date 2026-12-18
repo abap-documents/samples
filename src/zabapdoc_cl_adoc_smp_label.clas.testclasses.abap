@@ -18,14 +18,14 @@ CLASS ltcl_test IMPLEMENTATION.
   METHOD program_as_expected.
 
     cl_abap_unit_assert=>assert_equals( exp = expected( )
-                                        act = zabaputil_cl_util_smp_label=>run( ) ).
+                                        act = zabapdoc_cl_adoc_smp_label=>run( ) ).
 
   ENDMETHOD.
 
   METHOD preview_is_svg.
 
     cl_abap_unit_assert=>assert_char_cp( exp = `<svg *</svg>*`
-                                         act = zabaputil_cl_util_smp_label=>preview( ) ).
+                                         act = zabapdoc_cl_adoc_smp_label=>preview( ) ).
 
   ENDMETHOD.
 

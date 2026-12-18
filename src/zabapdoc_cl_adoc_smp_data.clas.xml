@@ -3,9 +3,9 @@
  <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
   <asx:values>
    <VSEOCLASS>
-    <CLSNAME>ZABAPUTIL_CL_UTIL_SMP_PALLET</CLSNAME>
+    <CLSNAME>ZABAPDOC_CL_ADOC_SMP_DATA</CLSNAME>
     <LANGU>E</LANGU>
-    <DESCRIPT>samples - a pallet label as a PDF</DESCRIPT>
+    <DESCRIPT>samples - the made-up data</DESCRIPT>
     <STATE>1</STATE>
     <CLSCCINCL>X</CLSCCINCL>
     <FIXPT>X</FIXPT>

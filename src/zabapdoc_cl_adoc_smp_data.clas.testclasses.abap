@@ -12,7 +12,7 @@ CLASS ltcl_test IMPLEMENTATION.
 
   METHOD items_numbered.
 
-    DATA(lt_item) = zabaputil_cl_util_smp_data=>items( ).
+    DATA(lt_item) = zabapdoc_cl_adoc_smp_data=>items( ).
 
     cl_abap_unit_assert=>assert_equals( exp = 32
                                         act = lines( lt_item ) ).
@@ -25,7 +25,7 @@ CLASS ltcl_test IMPLEMENTATION.
 
   METHOD logo_is_svg.
 
-    DATA(lo_svg) = zabaputil_cl_util_pdf_svg=>create( zabaputil_cl_util_smp_data=>logo( ) ).
+    DATA(lo_svg) = zabapdoc_cl_adoc_pdf_svg=>create( zabapdoc_cl_adoc_smp_data=>logo( ) ).
 
     cl_abap_unit_assert=>assert_equals( exp = 160
                                         act = lo_svg->width( ) ).

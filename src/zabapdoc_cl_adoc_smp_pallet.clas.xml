@@ -3,9 +3,9 @@
  <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
   <asx:values>
    <VSEOCLASS>
-    <CLSNAME>ZABAPUTIL_CL_UTIL_SMP_EINV_IN</CLSNAME>
+    <CLSNAME>ZABAPDOC_CL_ADOC_SMP_PALLET</CLSNAME>
     <LANGU>E</LANGU>
-    <DESCRIPT>samples - a received e-invoice</DESCRIPT>
+    <DESCRIPT>samples - a pallet label as a PDF</DESCRIPT>
     <STATE>1</STATE>
     <CLSCCINCL>X</CLSCCINCL>
     <FIXPT>X</FIXPT>
