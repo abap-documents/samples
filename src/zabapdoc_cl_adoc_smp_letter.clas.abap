@@ -52,7 +52,7 @@ CLASS zabapdoc_cl_adoc_smp_letter IMPLEMENTATION.
     " the top margin leaves room for the logo, the bottom one for the footer
     DATA(lo_layout) = NEW zabapdoc_cl_adoc_pdf_layout( result ).
     lo_layout->set_margins( left = 25 top = 30 right = 20 bottom = 25 ).
-    lo_layout->set_header( val   = |{ zabapdoc_cl_adoc_smp_data=>seller( )-email }|
+    lo_layout->set_header( val   = zabapdoc_cl_adoc_smp_data=>seller( )-email
                            align = `R` ).
     lo_layout->set_footer( `Page {page} of {pages}` ).
 
