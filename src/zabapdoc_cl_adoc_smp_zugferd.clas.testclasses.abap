@@ -4,6 +4,7 @@ CLASS ltcl_test DEFINITION FINAL
   PRIVATE SECTION.
     METHODS amount_due_on_the_page FOR TESTING RAISING cx_static_check.
     METHODS invoice_attached FOR TESTING RAISING cx_static_check.
+    METHODS each_font_embedded_once FOR TESTING RAISING cx_static_check.
 
 ENDCLASS.
 
@@ -42,6 +43,20 @@ CLASS ltcl_test IMPLEMENTATION.
                                          act = lv_file ).
     cl_abap_unit_assert=>assert_char_cp( exp = `*ConformanceLevel>EN 16931<*`
                                          act = lv_file ).
+
+  ENDMETHOD.
+
+  METHOD each_font_embedded_once.
+
+    DATA(lv_pdf) = zabapdoc_cl_adoc_smp_zugferd=>run( ).
+    DATA(lv_file) = zabapdoc_cl_adoc_pdf_reader=>text_of( data = lv_pdf
+                                                           off  = 0
+                                                           len  = xstrlen( lv_pdf ) ).
+
+    " the regular and the bold cut of the built-in font - the logo shares the bold one
+    cl_abap_unit_assert=>assert_equals( exp = 2
+                                        act = count( val = lv_file
+                                                     sub = `/FontFile2` ) ).
 
   ENDMETHOD.
 
