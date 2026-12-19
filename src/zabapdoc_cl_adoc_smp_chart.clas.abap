@@ -92,14 +92,15 @@ CLASS zabapdoc_cl_adoc_smp_chart IMPLEMENTATION.
                                             |{ zabapdoc_cl_adoc_smp_data=>buyer( )-name }, revenue in thousand EUR| ).
     lo_layout->add_space( 4 ).
 
-    " the chart is 640 x 400: 170 mm wide, as high as that makes it
+    " the chart 170 mm wide, as high as its width and height make it
     DATA(lv_top) = lo_layout->y( ).
-    zabapdoc_cl_adoc_pdf_svg=>create( svg( ) )->draw( pdf  = result
-                                                       page = lo_layout->page( )
-                                                       x    = 20
-                                                       y    = lv_top
-                                                       w    = 170 ).
-    lo_layout->set_y( lv_top + 170 * 400 / 640 + 6 ).
+    DATA(lo_chart) = zabapdoc_cl_adoc_pdf_svg=>create( svg( ) ).
+    lo_chart->draw( pdf  = result
+                    page = lo_layout->page( )
+                    x    = 20
+                    y    = lv_top
+                    w    = 170 ).
+    lo_layout->set_y( lv_top + 170 * lo_chart->height( ) / lo_chart->width( ) + 6 ).
 
     lo_layout->table( columns     = VALUE #( ( name = `QUARTER` title = `Quarter` )
                                              ( name = `ACME`    title = zabapdoc_cl_adoc_smp_data=>seller( )-name align = `R` )
