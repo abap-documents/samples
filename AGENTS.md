@@ -134,8 +134,8 @@ Where a task of [TODO.md](TODO.md) left a choice open, what was taken and why.
   `.github/upstream.json` by `.github/scripts/upstream.mjs` into `node/upstream/` and copied
   beside `src/` without their unit tests and without their package - only the tests of the
   samples run.
-- **0.1 The placeholder** `zabapdoc_cl_adoc_smp_hello` prints one line with abap-pdf; it goes
-  when the first sample is written.
+- **0.1 The placeholder** `zabapdoc_cl_adoc_smp_hello` printed one line with abap-pdf; it went
+  with the first sample and is no longer in `src/`.
 - **0.2 The downport is committed as `samples`** with `noreply@example.com`, no account of a
   person or of a bot.
 - **0.3 Which file a sample writes** is found from its source: every public static method that

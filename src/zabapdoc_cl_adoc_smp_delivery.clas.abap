@@ -84,16 +84,16 @@ CLASS zabapdoc_cl_adoc_smp_delivery IMPLEMENTATION.
 
     DATA(ls_seller) = zabapdoc_cl_adoc_smp_data=>seller( ).
     DATA(ls_buyer) = zabapdoc_cl_adoc_smp_data=>buyer( ).
+    DATA(lo_page) = layout->page( ).
 
     zabapdoc_cl_adoc_pdf_svg=>create( zabapdoc_cl_adoc_smp_data=>logo( ) )->draw( pdf  = pdf
-                                                                                    page = layout->page( )
+                                                                                    page = lo_page
                                                                                     x    = 20
                                                                                     y    = 20
                                                                                     h    = 12 ).
 
     " the number as bars and as text: the scanner reads one, a person the other.
     " The bars leave ten modules of quiet zone to the right margin
-    DATA(lo_page) = layout->page( ).
     zabapdoc_cl_adoc_pdf_barcode=>draw_symbol( page = lo_page
                                                 type = zabapdoc_cl_adoc_pdf_barcode=>cs_type-code128
                                                 val  = number
