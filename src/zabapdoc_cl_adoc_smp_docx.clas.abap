@@ -41,16 +41,12 @@ CLASS zabapdoc_cl_adoc_smp_docx DEFINITION
     "! The order confirmation: the template filled with the order
     CLASS-METHODS run
       RETURNING
-        VALUE(result) TYPE xstring
-      RAISING
-        zabapdoc_cx_adoc_docx_error.
+        VALUE(result) TYPE xstring.
 
     "! The template with its placeholders
     CLASS-METHODS template
       RETURNING
-        VALUE(result) TYPE xstring
-      RAISING
-        zabapdoc_cx_adoc_docx_error.
+        VALUE(result) TYPE xstring.
 
     "! The order of smp_data as the template names it
     CLASS-METHODS order
@@ -106,7 +102,7 @@ CLASS zabapdoc_cl_adoc_smp_docx IMPLEMENTATION.
                                                   quantity = `{QUANTITY}`
                                                   amount   = `{AMOUNT:amount:CURRENCY}{/T_ITEMS}` ) )
                    titles     = VALUE #( ( `Pos.` ) ( `Article` ) ( `Description` ) ( `Quantity` ) ( `Amount` ) )
-                   widths     = VALUE #( ( 14 ) ( 22 ) ( 70 ) ( 22 ) ( 32 ) )
+                   widths     = VALUE #( ( `14` ) ( `22` ) ( `70` ) ( `22` ) ( `32` ) )
                    alignments = VALUE #( ( `right` ) ( `left` ) ( `left` ) ( `right` ) ( `right` ) ) ).
     lo_doc->paragraph( text      = `<b>Total net {TOTAL:amount:CURRENCY}</b>`
                        alignment = zabapdoc_cl_adoc_docx_doc=>cs_alignment-right ).
