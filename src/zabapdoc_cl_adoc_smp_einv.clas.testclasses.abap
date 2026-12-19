@@ -13,7 +13,8 @@ CLASS ltcl_test IMPLEMENTATION.
 
   METHOD cii_without_finding.
 
-    DATA(lt_finding) = zabapdoc_cl_adoc_einv=>validate( zabapdoc_cl_adoc_smp_einv=>run( ) ).
+    DATA lt_finding TYPE zabapdoc_cl_adoc_einv=>ty_t_finding.
+    lt_finding = zabapdoc_cl_adoc_einv=>validate( zabapdoc_cl_adoc_smp_einv=>run( ) ).
 
     cl_abap_unit_assert=>assert_initial( lt_finding ).
 
@@ -21,7 +22,8 @@ CLASS ltcl_test IMPLEMENTATION.
 
   METHOD ubl_without_finding.
 
-    DATA(lt_finding) = zabapdoc_cl_adoc_einv=>validate( zabapdoc_cl_adoc_smp_einv=>ubl( ) ).
+    DATA lt_finding TYPE zabapdoc_cl_adoc_einv=>ty_t_finding.
+    lt_finding = zabapdoc_cl_adoc_einv=>validate( zabapdoc_cl_adoc_smp_einv=>ubl( ) ).
 
     cl_abap_unit_assert=>assert_initial( lt_finding ).
 
@@ -29,7 +31,8 @@ CLASS ltcl_test IMPLEMENTATION.
 
   METHOD two_vat_rates.
 
-    DATA(ls_invoice) = zabapdoc_cl_adoc_smp_einv=>invoice( ).
+    DATA ls_invoice TYPE zabapdoc_cl_adoc_einv=>ty_s_invoice.
+    ls_invoice = zabapdoc_cl_adoc_smp_einv=>invoice( ).
 
     cl_abap_unit_assert=>assert_equals( exp = 2
                                         act = lines( ls_invoice-t_vat ) ).

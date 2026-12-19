@@ -15,11 +15,14 @@ CLASS ltcl_test IMPLEMENTATION.
   METHOD amount_due_on_the_page.
 
     " the amount the XML says is due, as the page writes it in the built-in bold font
-    DATA(ls_invoice) = zabapdoc_cl_adoc_einv=>read( zabapdoc_cl_adoc_einv=>write(
+    DATA ls_invoice TYPE zabapdoc_cl_adoc_einv=>ty_s_invoice.
+    DATA lo_pdf TYPE REF TO zabapdoc_cl_adoc_pdf.
+    DATA lv_due TYPE string.
+    ls_invoice = zabapdoc_cl_adoc_einv=>read( zabapdoc_cl_adoc_einv=>write(
                                                        invoice = zabapdoc_cl_adoc_smp_einv=>invoice( )
                                                        profile = zabapdoc_cl_adoc_einv=>profiles-en16931 ) ).
-    DATA(lo_pdf) = zabapdoc_cl_adoc_smp_zugferd=>document( zabapdoc_cl_adoc_smp_einv=>invoice( ) ).
-    DATA(lv_due) = lo_pdf->font_ttf( zabapdoc_cl_adoc_pdf_font_emb=>bold( ) )->encode(
+    lo_pdf = zabapdoc_cl_adoc_smp_zugferd=>document( zabapdoc_cl_adoc_smp_einv=>invoice( ) ).
+    lv_due = lo_pdf->font_ttf( zabapdoc_cl_adoc_pdf_font_emb=>bold( ) )->encode(
                      |{ ls_invoice-totals-due DECIMALS = 2 } EUR| ).
 
     " the hex codes without the brackets of the operand: the amount is a part of its line
@@ -31,8 +34,10 @@ CLASS ltcl_test IMPLEMENTATION.
 
   METHOD invoice_attached.
 
-    DATA(lv_pdf) = zabapdoc_cl_adoc_smp_zugferd=>run( ).
-    DATA(lv_file) = zabapdoc_cl_adoc_pdf_reader=>text_of( data = lv_pdf
+    DATA lv_pdf TYPE xstring.
+    DATA lv_file TYPE string.
+    lv_pdf = zabapdoc_cl_adoc_smp_zugferd=>run( ).
+    lv_file = zabapdoc_cl_adoc_pdf_reader=>text_of( data = lv_pdf
                                                            off  = 0
                                                            len  = xstrlen( lv_pdf ) ).
 
@@ -48,8 +53,10 @@ CLASS ltcl_test IMPLEMENTATION.
 
   METHOD each_font_embedded_once.
 
-    DATA(lv_pdf) = zabapdoc_cl_adoc_smp_zugferd=>run( ).
-    DATA(lv_file) = zabapdoc_cl_adoc_pdf_reader=>text_of( data = lv_pdf
+    DATA lv_pdf TYPE xstring.
+    DATA lv_file TYPE string.
+    lv_pdf = zabapdoc_cl_adoc_smp_zugferd=>run( ).
+    lv_file = zabapdoc_cl_adoc_pdf_reader=>text_of( data = lv_pdf
                                                            off  = 0
                                                            len  = xstrlen( lv_pdf ) ).
 

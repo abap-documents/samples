@@ -28,7 +28,7 @@ CLASS zabapdoc_cl_adoc_smp_delivery DEFINITION
         quantity TYPE i,
         unit     TYPE string,
       END OF ty_s_row.
-    TYPES ty_t_row TYPE STANDARD TABLE OF ty_s_row WITH EMPTY KEY.
+    TYPES ty_t_row TYPE STANDARD TABLE OF ty_s_row WITH DEFAULT KEY.
 
     CLASS-METHODS document
       RETURNING
@@ -61,12 +61,13 @@ CLASS zabapdoc_cl_adoc_smp_delivery IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD document.
+    DATA lo_layout TYPE REF TO zabapdoc_cl_adoc_pdf_layout.
 
     result = zabapdoc_cl_adoc_pdf=>create( unit = `mm` ).
     result->set_info( title  = |Delivery note { number }|
                       author = zabapdoc_cl_adoc_smp_data=>seller( )-name ).
 
-    DATA(lo_layout) = NEW zabapdoc_cl_adoc_pdf_layout( result ).
+    CREATE OBJECT lo_layout TYPE zabapdoc_cl_adoc_pdf_layout EXPORTING PDF = result.
     lo_layout->set_margins( left = 20 top = 20 right = 20 bottom = 20 ).
     lo_layout->set_header( |Delivery note { number }| ).
     lo_layout->set_footer( `Page {page} of {pages}` ).
@@ -82,9 +83,12 @@ CLASS zabapdoc_cl_adoc_smp_delivery IMPLEMENTATION.
 
   METHOD head.
 
-    DATA(ls_seller) = zabapdoc_cl_adoc_smp_data=>seller( ).
-    DATA(ls_buyer) = zabapdoc_cl_adoc_smp_data=>buyer( ).
-    DATA(lo_page) = layout->page( ).
+    DATA ls_seller TYPE zabapdoc_cl_adoc_smp_data=>ty_s_party.
+    DATA ls_buyer TYPE zabapdoc_cl_adoc_smp_data=>ty_s_party.
+    DATA lo_page TYPE REF TO zabapdoc_cl_adoc_pdf_page.
+    ls_seller = zabapdoc_cl_adoc_smp_data=>seller( ).
+    ls_buyer = zabapdoc_cl_adoc_smp_data=>buyer( ).
+    lo_page = layout->page( ).
 
     zabapdoc_cl_adoc_pdf_svg=>create( zabapdoc_cl_adoc_smp_data=>logo( ) )->draw( pdf  = pdf
                                                                                     page = lo_page
@@ -125,26 +129,63 @@ CLASS zabapdoc_cl_adoc_smp_delivery IMPLEMENTATION.
 
     DATA lt_row TYPE ty_t_row.
 
-    LOOP AT zabapdoc_cl_adoc_smp_data=>items( ) INTO DATA(ls_item).
-      INSERT VALUE #( position = ls_item-position
-                      number   = ls_item-number
-                      name     = ls_item-name
-                      quantity = ls_item-quantity
-                      unit     = ls_item-unit_text ) INTO TABLE lt_row.
+    DATA temp1 TYPE zabapdoc_cl_adoc_smp_data=>ty_t_item.
+    DATA ls_item LIKE LINE OF temp1.
+      DATA temp2 TYPE zabapdoc_cl_adoc_smp_delivery=>ty_s_row.
+    DATA temp3 TYPE zabapdoc_cl_adoc_pdf_layout=>ty_t_column.
+    DATA temp4 LIKE LINE OF temp3.
+    DATA temp5 TYPE zabapdoc_cl_adoc_pdf_layout=>ty_s_table_options.
+    DATA temp6 TYPE string_table.
+    temp1 = zabapdoc_cl_adoc_smp_data=>items( ).
+    LOOP AT temp1 INTO ls_item.
+      CLEAR temp2.
+      temp2-position = ls_item-position.
+      temp2-number = ls_item-number.
+      temp2-name = ls_item-name.
+      temp2-quantity = ls_item-quantity.
+      temp2-unit = ls_item-unit_text.
+      INSERT temp2 INTO TABLE lt_row.
     ENDLOOP.
 
     " the header row comes back on the next page, the sum below the last row
-    layout->table( columns     = VALUE #( ( name = `POSITION` title = `Pos.`        width = 14 align = `R` )
-                                          ( name = `NUMBER`   title = `Article`     width = 26 )
-                                          ( name = `NAME`     title = `Description` )
-                                          ( name = `QUANTITY` title = `Quantity`    width = 24 align = `R` )
-                                          ( name = `UNIT`     title = `Unit`        width = 14 ) )
+    CLEAR temp3.
+    CLEAR temp4.
+    temp4-name = `POSITION`.
+    temp4-title = `Pos.`.
+    temp4-width = 14.
+    temp4-align = `R`.
+    INSERT temp4 INTO TABLE temp3.
+    CLEAR temp4.
+    temp4-name = `NUMBER`.
+    temp4-title = `Article`.
+    temp4-width = 26.
+    INSERT temp4 INTO TABLE temp3.
+    CLEAR temp4.
+    temp4-name = `NAME`.
+    temp4-title = `Description`.
+    INSERT temp4 INTO TABLE temp3.
+    CLEAR temp4.
+    temp4-name = `QUANTITY`.
+    temp4-title = `Quantity`.
+    temp4-width = 24.
+    temp4-align = `R`.
+    INSERT temp4 INTO TABLE temp3.
+    CLEAR temp4.
+    temp4-name = `UNIT`.
+    temp4-title = `Unit`.
+    temp4-width = 14.
+    INSERT temp4 INTO TABLE temp3.
+    CLEAR temp5.
+    CLEAR temp6.
+    INSERT `QUANTITY` INTO TABLE temp6.
+    temp5-t_sum = temp6.
+    temp5-total_text = `Total`.
+    temp5-border = zabapdoc_cl_adoc_pdf_layout=>cs_border-rows.
+    temp5-zebra = `F2F2F2`.
+    layout->table( columns     = temp3
                    rows        = lt_row
                    header_font = pdf->font( `Helvetica-Bold` )
-                   options     = VALUE #( t_sum      = VALUE #( ( `QUANTITY` ) )
-                                          total_text = `Total`
-                                          border     = zabapdoc_cl_adoc_pdf_layout=>cs_border-rows
-                                          zebra      = `F2F2F2` ) ).
+                   options     = temp5 ).
 
     signature( layout = layout
                pdf    = pdf ).
@@ -152,11 +193,13 @@ CLASS zabapdoc_cl_adoc_smp_delivery IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD signature.
+    DATA lv_y TYPE f.
+    DATA lo_page TYPE REF TO zabapdoc_cl_adoc_pdf_page.
 
     " two lines to sign on, side by side - drawn at fixed places below the table
     layout->add_space( 8 )->text( `Goods received in good order:` )->ensure_space( 20 )->add_space( 12 ).
-    DATA(lv_y) = layout->y( ).
-    DATA(lo_page) = layout->page( ).
+    lv_y = layout->y( ).
+    lo_page = layout->page( ).
     lo_page->line( x1 = 20  y1 = lv_y x2 = 90  y2 = lv_y ).
     lo_page->line( x1 = 110 y1 = lv_y x2 = 180 y2 = lv_y ).
     lo_page->set_font( font = pdf->font( )

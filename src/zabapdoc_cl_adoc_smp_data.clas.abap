@@ -43,7 +43,7 @@ CLASS zabapdoc_cl_adoc_smp_data DEFINITION
         price     TYPE ty_amount,
         vat_rate  TYPE ty_percent,
       END OF ty_s_item.
-    TYPES ty_t_item TYPE STANDARD TABLE OF ty_s_item WITH EMPTY KEY.
+    TYPES ty_t_item TYPE STANDARD TABLE OF ty_s_item WITH DEFAULT KEY.
 
     "! The currency of every price, ISO 4217
     CONSTANTS currency TYPE string VALUE `EUR`.
@@ -84,44 +84,80 @@ CLASS zabapdoc_cl_adoc_smp_data IMPLEMENTATION.
 
   METHOD seller.
 
-    result = VALUE #( name      = `ACME GmbH`
-                      street    = `Example Street 1`
-                      post_code = `10115`
-                      city      = `Berlin`
-                      country   = `DE`
-                      vat_id    = `DE123456789`
-                      email     = `invoice@acme.example`
-                      phone     = `+49 30 1234567`
-                      iban      = `DE91100000000123456789` ).
+    CLEAR result.
+    result-name = `ACME GmbH`.
+    result-street = `Example Street 1`.
+    result-post_code = `10115`.
+    result-city = `Berlin`.
+    result-country = `DE`.
+    result-vat_id = `DE123456789`.
+    result-email = `invoice@acme.example`.
+    result-phone = `+49 30 1234567`.
+    result-iban = `DE91100000000123456789`.
 
   ENDMETHOD.
 
   METHOD buyer.
 
-    result = VALUE #( name      = `Example AG`
-                      street    = `Sample Road 2`
-                      post_code = `20095`
-                      city      = `Hamburg`
-                      country   = `DE`
-                      vat_id    = `DE987654321`
-                      email     = `invoices@example.example` ).
+    CLEAR result.
+    result-name = `Example AG`.
+    result-street = `Sample Road 2`.
+    result-post_code = `20095`.
+    result-city = `Hamburg`.
+    result-country = `DE`.
+    result-vat_id = `DE987654321`.
+    result-email = `invoices@example.example`.
 
   ENDMETHOD.
 
   METHOD items.
+    DATA temp5 TYPE zabapdoc_cl_adoc_smp_data=>ty_s_item.
+    DATA temp6 TYPE zabapdoc_cl_adoc_smp_data=>ty_s_item.
+    DATA temp7 TYPE zabapdoc_cl_adoc_smp_data=>ty_s_item.
+    DATA temp8 TYPE zabapdoc_cl_adoc_smp_data=>ty_s_item.
+    DATA temp9 LIKE LINE OF result.
+    DATA lr_item LIKE REF TO temp9.
 
     result = fasteners( ).
-    INSERT VALUE #( number = `C-315` name = `Cable 3 x 1.5 mm2` quantity = 50
-                    unit = `MTR` unit_text = `m` price = `1.20` vat_rate = 19 ) INTO TABLE result.
-    INSERT VALUE #( number = `L-100` name = `Lubricant` quantity = 2
-                    unit = `KGM` unit_text = `kg` price = `12.50` vat_rate = 19 ) INTO TABLE result.
-    INSERT VALUE #( number = `P-800` name = `Pallet, wooden` quantity = 2
-                    unit = `H87` unit_text = `pc` price = `15.00` vat_rate = 19 ) INTO TABLE result.
+    CLEAR temp5.
+    temp5-number = `C-315`.
+    temp5-name = `Cable 3 x 1.5 mm2`.
+    temp5-quantity = 50.
+    temp5-unit = `MTR`.
+    temp5-unit_text = `m`.
+    temp5-price = `1.20`.
+    temp5-vat_rate = 19.
+    INSERT temp5 INTO TABLE result.
+    CLEAR temp6.
+    temp6-number = `L-100`.
+    temp6-name = `Lubricant`.
+    temp6-quantity = 2.
+    temp6-unit = `KGM`.
+    temp6-unit_text = `kg`.
+    temp6-price = `12.50`.
+    temp6-vat_rate = 19.
+    INSERT temp6 INTO TABLE result.
+    CLEAR temp7.
+    temp7-number = `P-800`.
+    temp7-name = `Pallet, wooden`.
+    temp7-quantity = 2.
+    temp7-unit = `H87`.
+    temp7-unit_text = `pc`.
+    temp7-price = `15.00`.
+    temp7-vat_rate = 19.
+    INSERT temp7 INTO TABLE result.
     " a printed book has the reduced rate - a second row of the VAT breakdown
-    INSERT VALUE #( number = `M-001` name = `Assembly manual, printed` quantity = 1
-                    unit = `H87` unit_text = `pc` price = `24.00` vat_rate = 7 ) INTO TABLE result.
+    CLEAR temp8.
+    temp8-number = `M-001`.
+    temp8-name = `Assembly manual, printed`.
+    temp8-quantity = 1.
+    temp8-unit = `H87`.
+    temp8-unit_text = `pc`.
+    temp8-price = `24.00`.
+    temp8-vat_rate = 7.
+    INSERT temp8 INTO TABLE result.
 
-    LOOP AT result REFERENCE INTO DATA(lr_item).
+    LOOP AT result REFERENCE INTO lr_item.
       lr_item->position = sy-tabix * 10.
     ENDLOOP.
 
@@ -129,25 +165,57 @@ CLASS zabapdoc_cl_adoc_smp_data IMPLEMENTATION.
 
   METHOD fasteners.
 
-    DATA(lt_size) = VALUE string_table( ( `6` ) ( `8` ) ( `10` ) ( `12` ) ).
+    DATA temp10 TYPE string_table.
+    DATA lt_size LIKE temp10.
+    DATA lv_size LIKE LINE OF lt_size.
+        DATA lv_length TYPE i.
+        DATA temp12 TYPE zabapdoc_cl_adoc_smp_data=>ty_s_item.
+        DATA temp1 TYPE ty_amount.
+      DATA temp13 TYPE zabapdoc_cl_adoc_smp_data=>ty_s_item.
+      DATA temp2 TYPE ty_amount.
+      DATA temp14 TYPE zabapdoc_cl_adoc_smp_data=>ty_s_item.
+      DATA temp3 TYPE ty_amount.
+    CLEAR temp10.
+    INSERT `6` INTO TABLE temp10.
+    INSERT `8` INTO TABLE temp10.
+    INSERT `10` INTO TABLE temp10.
+    INSERT `12` INTO TABLE temp10.
+    lt_size = temp10.
 
-    LOOP AT lt_size INTO DATA(lv_size).
+    LOOP AT lt_size INTO lv_size.
       DO 5 TIMES.
-        DATA(lv_length) = 10 + sy-index * 10.
-        INSERT VALUE #( number    = |B-{ lv_size }-{ lv_length }|
-                        name      = |Hex bolt M{ lv_size } x { lv_length }, zinc plated|
-                        quantity  = 100 * sy-index
-                        unit      = `H87`
-                        unit_text = `pc`
-                        price     = CONV ty_amount( lv_size * lv_length / 1000 )
-                        vat_rate  = 19 ) INTO TABLE result.
+        lv_length = 10 + sy-index * 10.
+        CLEAR temp12.
+        temp12-number = |B-{ lv_size }-{ lv_length }|.
+        temp12-name = |Hex bolt M{ lv_size } x { lv_length }, zinc plated|.
+        temp12-quantity = 100 * sy-index.
+        temp12-unit = `H87`.
+        temp12-unit_text = `pc`.
+        temp1 = lv_size * lv_length / 1000.
+        temp12-price = temp1.
+        temp12-vat_rate = 19.
+        INSERT temp12 INTO TABLE result.
       ENDDO.
-      INSERT VALUE #( number = |N-{ lv_size }| name = |Hex nut M{ lv_size }| quantity = 500
-                      unit = `H87` unit_text = `pc` price = CONV ty_amount( lv_size / 100 )
-                      vat_rate = 19 ) INTO TABLE result.
-      INSERT VALUE #( number = |W-{ lv_size }| name = |Washer M{ lv_size }| quantity = 500
-                      unit = `H87` unit_text = `pc` price = CONV ty_amount( lv_size / 200 )
-                      vat_rate = 19 ) INTO TABLE result.
+      CLEAR temp13.
+      temp13-number = |N-{ lv_size }|.
+      temp13-name = |Hex nut M{ lv_size }|.
+      temp13-quantity = 500.
+      temp13-unit = `H87`.
+      temp13-unit_text = `pc`.
+      temp2 = lv_size / 100.
+      temp13-price = temp2.
+      temp13-vat_rate = 19.
+      INSERT temp13 INTO TABLE result.
+      CLEAR temp14.
+      temp14-number = |W-{ lv_size }|.
+      temp14-name = |Washer M{ lv_size }|.
+      temp14-quantity = 500.
+      temp14-unit = `H87`.
+      temp14-unit_text = `pc`.
+      temp3 = lv_size / 200.
+      temp14-price = temp3.
+      temp14-vat_rate = 19.
+      INSERT temp14 INTO TABLE result.
     ENDLOOP.
 
   ENDMETHOD.

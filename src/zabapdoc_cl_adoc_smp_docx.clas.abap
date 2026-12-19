@@ -22,7 +22,7 @@ CLASS zabapdoc_cl_adoc_smp_docx DEFINITION
         amount   TYPE zabapdoc_cl_adoc_smp_data=>ty_amount,
         currency TYPE c LENGTH 5,
       END OF ty_s_item.
-    TYPES ty_t_item TYPE STANDARD TABLE OF ty_s_item WITH EMPTY KEY.
+    TYPES ty_t_item TYPE STANDARD TABLE OF ty_s_item WITH DEFAULT KEY.
 
     "! The data of the template: a component per placeholder
     TYPES:
@@ -64,7 +64,7 @@ CLASS zabapdoc_cl_adoc_smp_docx DEFINITION
         quantity TYPE string,
         amount   TYPE string,
       END OF ty_s_row.
-    TYPES ty_t_row TYPE STANDARD TABLE OF ty_s_row WITH EMPTY KEY.
+    TYPES ty_t_row TYPE STANDARD TABLE OF ty_s_row WITH DEFAULT KEY.
 
 ENDCLASS.
 
@@ -80,8 +80,15 @@ CLASS zabapdoc_cl_adoc_smp_docx IMPLEMENTATION.
 
   METHOD template.
 
-    DATA(ls_seller) = zabapdoc_cl_adoc_smp_data=>seller( ).
-    DATA(lo_doc) = zabapdoc_cl_adoc_docx=>create( ).
+    DATA ls_seller TYPE zabapdoc_cl_adoc_smp_data=>ty_s_party.
+    DATA lo_doc TYPE REF TO zabapdoc_cl_adoc_docx_doc.
+    DATA temp3 TYPE ty_t_row.
+    DATA temp4 LIKE LINE OF temp3.
+    DATA temp1 TYPE string_table.
+    DATA temp2 TYPE zabapdoc_cl_adoc_docx_doc=>ty_t_mm.
+    DATA temp5 TYPE string_table.
+    ls_seller = zabapdoc_cl_adoc_smp_data=>seller( ).
+    lo_doc = zabapdoc_cl_adoc_docx=>create( ).
 
     lo_doc->header( text      = |{ ls_seller-name } - { ls_seller-street } - { ls_seller-post_code } { ls_seller-city }|
                     alignment = zabapdoc_cl_adoc_docx_doc=>cs_alignment-right ).
@@ -96,14 +103,35 @@ CLASS zabapdoc_cl_adoc_smp_docx IMPLEMENTATION.
     lo_doc->paragraph( `Dear Sir or Madam,<br>thank you for your order. We confirm the following <b>items</b>:` ).
 
     " one row of placeholders between {#T_ITEMS} and {/T_ITEMS}: fill( ) repeats it per item
-    lo_doc->table( data       = VALUE ty_t_row( ( position = `{#T_ITEMS}{POSITION}`
-                                                  number   = `{NUMBER}`
-                                                  name     = `{NAME}`
-                                                  quantity = `{QUANTITY}`
-                                                  amount   = `{AMOUNT:amount:CURRENCY}{/T_ITEMS}` ) )
-                   titles     = VALUE #( ( `Pos.` ) ( `Article` ) ( `Description` ) ( `Quantity` ) ( `Amount` ) )
-                   widths     = VALUE #( ( `14` ) ( `22` ) ( `70` ) ( `22` ) ( `32` ) )
-                   alignments = VALUE #( ( `right` ) ( `left` ) ( `left` ) ( `right` ) ( `right` ) ) ).
+    CLEAR temp3.
+    temp4-position = `{#T_ITEMS}{POSITION}`.
+    temp4-number = `{NUMBER}`.
+    temp4-name = `{NAME}`.
+    temp4-quantity = `{QUANTITY}`.
+    temp4-amount = `{AMOUNT:amount:CURRENCY}{/T_ITEMS}`.
+    INSERT temp4 INTO TABLE temp3.
+    CLEAR temp1.
+    INSERT `Pos.` INTO TABLE temp1.
+    INSERT `Article` INTO TABLE temp1.
+    INSERT `Description` INTO TABLE temp1.
+    INSERT `Quantity` INTO TABLE temp1.
+    INSERT `Amount` INTO TABLE temp1.
+    CLEAR temp2.
+    INSERT `14` INTO TABLE temp2.
+    INSERT `22` INTO TABLE temp2.
+    INSERT `70` INTO TABLE temp2.
+    INSERT `22` INTO TABLE temp2.
+    INSERT `32` INTO TABLE temp2.
+    CLEAR temp5.
+    INSERT `right` INTO TABLE temp5.
+    INSERT `left` INTO TABLE temp5.
+    INSERT `left` INTO TABLE temp5.
+    INSERT `right` INTO TABLE temp5.
+    INSERT `right` INTO TABLE temp5.
+    lo_doc->table( data       = temp3
+                   titles     = temp1
+                   widths     = temp2
+                   alignments = temp5 ).
     lo_doc->paragraph( text      = `<b>Total net {TOTAL:amount:CURRENCY}</b>`
                        alignment = zabapdoc_cl_adoc_docx_doc=>cs_alignment-right ).
     " kept only when the order has a note
@@ -115,25 +143,38 @@ CLASS zabapdoc_cl_adoc_smp_docx IMPLEMENTATION.
 
   METHOD order.
 
-    DATA(ls_buyer) = zabapdoc_cl_adoc_smp_data=>buyer( ).
+    DATA ls_buyer TYPE zabapdoc_cl_adoc_smp_data=>ty_s_party.
+    DATA temp5 TYPE zabapdoc_cl_adoc_smp_data=>ty_t_item.
+    DATA ls_item LIKE LINE OF temp5.
+      DATA temp6 TYPE zabapdoc_cl_adoc_smp_data=>ty_amount.
+      DATA lv_amount LIKE temp6.
+      DATA temp7 TYPE zabapdoc_cl_adoc_smp_docx=>ty_s_item.
+      DATA temp3 TYPE i.
+    ls_buyer = zabapdoc_cl_adoc_smp_data=>buyer( ).
 
-    result = VALUE #( number   = zabapdoc_cl_adoc_smp_data=>order_number
-                      date     = zabapdoc_cl_adoc_smp_data=>date
-                      name     = ls_buyer-name
-                      street   = ls_buyer-street
-                      city     = |{ ls_buyer-post_code } { ls_buyer-city }|
-                      note     = `The bolts M10 and M12 follow nine days after the rest of the order.`
-                      currency = zabapdoc_cl_adoc_smp_data=>currency ).
+    CLEAR result.
+    result-number = zabapdoc_cl_adoc_smp_data=>order_number.
+    result-date = zabapdoc_cl_adoc_smp_data=>date.
+    result-name = ls_buyer-name.
+    result-street = ls_buyer-street.
+    result-city = |{ ls_buyer-post_code } { ls_buyer-city }|.
+    result-note = `The bolts M10 and M12 follow nine days after the rest of the order.`.
+    result-currency = zabapdoc_cl_adoc_smp_data=>currency.
 
-    LOOP AT zabapdoc_cl_adoc_smp_data=>items( ) INTO DATA(ls_item).
+    temp5 = zabapdoc_cl_adoc_smp_data=>items( ).
+    LOOP AT temp5 INTO ls_item.
       " a quantity with its unit as a person reads it, the amount of quantity and price
-      DATA(lv_amount) = CONV zabapdoc_cl_adoc_smp_data=>ty_amount( ls_item-quantity * ls_item-price ).
-      INSERT VALUE #( position = ls_item-position
-                      number   = ls_item-number
-                      name     = ls_item-name
-                      quantity = |{ CONV i( ls_item-quantity ) } { ls_item-unit_text }|
-                      amount   = lv_amount
-                      currency = zabapdoc_cl_adoc_smp_data=>currency ) INTO TABLE result-t_items.
+      temp6 = ls_item-quantity * ls_item-price.
+      lv_amount = temp6.
+      CLEAR temp7.
+      temp7-position = ls_item-position.
+      temp7-number = ls_item-number.
+      temp7-name = ls_item-name.
+      temp3 = ls_item-quantity.
+      temp7-quantity = |{ temp3 } { ls_item-unit_text }|.
+      temp7-amount = lv_amount.
+      temp7-currency = zabapdoc_cl_adoc_smp_data=>currency.
+      INSERT temp7 INTO TABLE result-t_items.
       result-total = result-total + lv_amount.
     ENDLOOP.
 

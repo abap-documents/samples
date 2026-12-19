@@ -59,8 +59,10 @@ CLASS zabapdoc_cl_adoc_smp_zugferd IMPLEMENTATION.
 
   METHOD run.
 
-    DATA(ls_invoice) = zabapdoc_cl_adoc_smp_einv=>invoice( ).
-    DATA(lo_pdf) = document( ls_invoice ).
+    DATA ls_invoice TYPE zabapdoc_cl_adoc_einv=>ty_s_invoice.
+    DATA lo_pdf TYPE REF TO zabapdoc_cl_adoc_pdf.
+    ls_invoice = zabapdoc_cl_adoc_smp_einv=>invoice( ).
+    lo_pdf = document( ls_invoice ).
 
     " the XML of the same data; attach_invoice( ) makes the file PDF/A-3
     lo_pdf->attach_invoice( xml   = zabapdoc_cl_adoc_einv=>write( invoice = ls_invoice
@@ -72,16 +74,19 @@ CLASS zabapdoc_cl_adoc_smp_zugferd IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD document.
+    DATA lo_regular TYPE REF TO zabapdoc_if_adoc_pdf_font.
+    DATA lo_bold TYPE REF TO zabapdoc_if_adoc_pdf_font.
+    DATA lo_layout TYPE REF TO zabapdoc_cl_adoc_pdf_layout.
 
     result = zabapdoc_cl_adoc_pdf=>create( unit = `mm` ).
     result->set_info( title  = |Invoice { invoice-number }|
                       author = invoice-seller-name ).
 
     " PDF/A embeds every font: the one built into abap-pdf, no file
-    DATA(lo_regular) = result->font_ttf( zabapdoc_cl_adoc_pdf_font_emb=>regular( ) ).
-    DATA(lo_bold) = result->font_ttf( zabapdoc_cl_adoc_pdf_font_emb=>bold( ) ).
+    lo_regular = result->font_ttf( zabapdoc_cl_adoc_pdf_font_emb=>regular( ) ).
+    lo_bold = result->font_ttf( zabapdoc_cl_adoc_pdf_font_emb=>bold( ) ).
 
-    DATA(lo_layout) = NEW zabapdoc_cl_adoc_pdf_layout( result ).
+    CREATE OBJECT lo_layout TYPE zabapdoc_cl_adoc_pdf_layout EXPORTING PDF = result.
     lo_layout->set_margins( left = 20 top = 20 right = 20 bottom = 20 ).
     lo_layout->set_font_styles( bold = lo_bold ).
     lo_layout->set_footer( |Invoice { invoice-number } - page \{page\} of \{pages\}| ).
@@ -105,8 +110,10 @@ CLASS zabapdoc_cl_adoc_smp_zugferd IMPLEMENTATION.
 
   METHOD letterhead.
 
-    DATA(ls_seller) = invoice-seller.
-    DATA(ls_buyer) = invoice-buyer.
+    DATA ls_seller LIKE invoice-seller.
+    DATA ls_buyer LIKE invoice-buyer.
+    ls_seller = invoice-seller.
+    ls_buyer = invoice-buyer.
 
     " the logo with its text in the bold cut of the built-in font
     zabapdoc_cl_adoc_pdf_svg=>create( zabapdoc_cl_adoc_smp_data=>logo( ) )->draw(
@@ -135,26 +142,78 @@ CLASS zabapdoc_cl_adoc_smp_zugferd IMPLEMENTATION.
     DATA lt_row TYPE zabapdoc_cl_adoc_pdf_layout=>ty_t_text_row.
 
     " the XML has the code of a unit (H87), the page the unit a person reads (pc)
-    DATA(lt_item) = zabapdoc_cl_adoc_smp_data=>items( ).
-    LOOP AT invoice-t_line INTO DATA(ls_line).
-      DATA(lv_unit) = VALUE #( lt_item[ unit = ls_line-unit ]-unit_text DEFAULT ls_line-unit ).
-      INSERT VALUE #( ( ls_line-id )
-                      ( ls_line-name )
-                      ( |{ CONV i( ls_line-quantity ) } { lv_unit }| )
-                      ( amount( CONV #( ls_line-net_price ) ) )
-                      ( |{ ls_line-vat_rate DECIMALS = 0 } %| )
-                      ( amount( ls_line-net_amount ) ) ) INTO TABLE lt_row.
+    DATA lt_item TYPE zabapdoc_cl_adoc_smp_data=>ty_t_item.
+    DATA ls_line LIKE LINE OF invoice-t_line.
+      DATA temp1 TYPE zabapdoc_cl_adoc_einv=>ty_s_line-unit.
+      DATA temp2 TYPE zabapdoc_cl_adoc_smp_data=>ty_s_item.
+      DATA lv_unit LIKE temp1.
+      DATA temp3 TYPE string_table.
+      DATA temp4 TYPE i.
+      DATA temp10 LIKE LINE OF temp3.
+      DATA temp7 TYPE zabapdoc_cl_adoc_einv=>ty_amount.
+      DATA temp8 LIKE LINE OF temp3.
+    DATA temp5 TYPE zabapdoc_cl_adoc_pdf_layout=>ty_t_column.
+    DATA temp6 LIKE LINE OF temp5.
+    DATA temp9 TYPE zabapdoc_cl_adoc_pdf_layout=>ty_s_table_options.
+    lt_item = zabapdoc_cl_adoc_smp_data=>items( ).
+    LOOP AT invoice-t_line INTO ls_line.
+      CLEAR temp1.
+      READ TABLE lt_item INTO temp2 WITH KEY unit = ls_line-unit.
+      IF sy-subrc = 0.
+        temp1 = temp2-unit_text.
+      ELSE.
+        temp1 = ls_line-unit.
+      ENDIF.
+      lv_unit = temp1.
+      CLEAR temp3.
+      INSERT ls_line-id INTO TABLE temp3.
+      INSERT ls_line-name INTO TABLE temp3.
+      temp4 = ls_line-quantity.
+      temp10 = |{ temp4 } { lv_unit }|.
+      INSERT temp10 INTO TABLE temp3.
+      temp7 = ls_line-net_price.
+      INSERT amount( temp7 ) INTO TABLE temp3.
+      temp8 = |{ ls_line-vat_rate DECIMALS = 0 } %|.
+      INSERT temp8 INTO TABLE temp3.
+      INSERT amount( ls_line-net_amount ) INTO TABLE temp3.
+      INSERT temp3 INTO TABLE lt_row.
     ENDLOOP.
 
-    layout->table_text( columns     = VALUE #( ( title = `Pos.`        width = 12 align = `R` )
-                                               ( title = `Description` )
-                                               ( title = `Quantity`    width = 20 align = `R` )
-                                               ( title = `Price`       width = 22 align = `R` )
-                                               ( title = `VAT`         width = 12 align = `R` )
-                                               ( title = `Net amount`  width = 26 align = `R` ) )
+    CLEAR temp5.
+    CLEAR temp6.
+    temp6-title = `Pos.`.
+    temp6-width = 12.
+    temp6-align = `R`.
+    INSERT temp6 INTO TABLE temp5.
+    CLEAR temp6.
+    temp6-title = `Description`.
+    INSERT temp6 INTO TABLE temp5.
+    CLEAR temp6.
+    temp6-title = `Quantity`.
+    temp6-width = 20.
+    temp6-align = `R`.
+    INSERT temp6 INTO TABLE temp5.
+    CLEAR temp6.
+    temp6-title = `Price`.
+    temp6-width = 22.
+    temp6-align = `R`.
+    INSERT temp6 INTO TABLE temp5.
+    CLEAR temp6.
+    temp6-title = `VAT`.
+    temp6-width = 12.
+    temp6-align = `R`.
+    INSERT temp6 INTO TABLE temp5.
+    CLEAR temp6.
+    temp6-title = `Net amount`.
+    temp6-width = 26.
+    temp6-align = `R`.
+    INSERT temp6 INTO TABLE temp5.
+    CLEAR temp9.
+    temp9-border = zabapdoc_cl_adoc_pdf_layout=>cs_border-rows.
+    layout->table_text( columns     = temp5
                         rows        = lt_row
                         header_font = bold
-                        options     = VALUE #( border = zabapdoc_cl_adoc_pdf_layout=>cs_border-rows ) ).
+                        options     = temp9 ).
     layout->add_space( 4 ).
 
   ENDMETHOD.
@@ -164,16 +223,39 @@ CLASS zabapdoc_cl_adoc_smp_zugferd IMPLEMENTATION.
     DATA lt_row TYPE zabapdoc_cl_adoc_pdf_layout=>ty_t_text_row.
 
     " the VAT breakdown, one row per category and rate
-    LOOP AT invoice-t_vat INTO DATA(ls_vat).
-      INSERT VALUE #( ( |VAT { ls_vat-rate DECIMALS = 0 } % on { amount( ls_vat-taxable_amount ) }| )
-                      ( amount( ls_vat-tax_amount ) ) ) INTO TABLE lt_row.
+    DATA ls_vat LIKE LINE OF invoice-t_vat.
+      DATA temp7 TYPE string_table.
+      DATA temp11 LIKE LINE OF temp7.
+    DATA temp9 TYPE zabapdoc_cl_adoc_pdf_layout=>ty_t_column.
+    DATA temp10 LIKE LINE OF temp9.
+    DATA temp13 TYPE zabapdoc_cl_adoc_pdf_layout=>ty_s_table_options.
+    FIELD-SYMBOLS <temp11> LIKE LINE OF invoice-payment-t_account.
+    DATA temp12 LIKE sy-tabix.
+    FIELD-SYMBOLS <temp14> LIKE LINE OF invoice-payment-t_account.
+    DATA temp15 LIKE sy-tabix.
+    LOOP AT invoice-t_vat INTO ls_vat.
+      CLEAR temp7.
+      temp11 = |VAT { ls_vat-rate DECIMALS = 0 } % on { amount( ls_vat-taxable_amount ) }|.
+      INSERT temp11 INTO TABLE temp7.
+      INSERT amount( ls_vat-tax_amount ) INTO TABLE temp7.
+      INSERT temp7 INTO TABLE lt_row.
     ENDLOOP.
     layout->ensure_space( 40 ).
-    layout->table_text( columns = VALUE #( ( title = `VAT breakdown` )
-                                           ( title = `VAT`  width = 30 align = `R` ) )
+    CLEAR temp9.
+    CLEAR temp10.
+    temp10-title = `VAT breakdown`.
+    INSERT temp10 INTO TABLE temp9.
+    CLEAR temp10.
+    temp10-title = `VAT`.
+    temp10-width = 30.
+    temp10-align = `R`.
+    INSERT temp10 INTO TABLE temp9.
+    CLEAR temp13.
+    temp13-border = zabapdoc_cl_adoc_pdf_layout=>cs_border-rows.
+    layout->table_text( columns = temp9
                         rows    = lt_row
                         header_font = bold
-                        options = VALUE #( border = zabapdoc_cl_adoc_pdf_layout=>cs_border-rows ) ).
+                        options = temp13 ).
     layout->add_space( 3 ).
 
     layout->text( val   = |Total without VAT { amount( invoice-totals-net_total ) }\n| &&
@@ -183,8 +265,20 @@ CLASS zabapdoc_cl_adoc_smp_zugferd IMPLEMENTATION.
     layout->rich_text( val   = |<b>Amount due { amount( invoice-totals-due ) }</b>|
                        align = `R` ).
     layout->add_space( 6 ).
+    temp12 = sy-tabix.
+    READ TABLE invoice-payment-t_account INDEX 1 ASSIGNING <temp11>.
+    sy-tabix = temp12.
+    IF sy-subrc <> 0.
+      ASSERT 1 = 0.
+    ENDIF.
+    temp15 = sy-tabix.
+    READ TABLE invoice-payment-t_account INDEX 1 ASSIGNING <temp14>.
+    sy-tabix = temp15.
+    IF sy-subrc <> 0.
+      ASSERT 1 = 0.
+    ENDIF.
     layout->text( |{ invoice-payment-terms }, by { invoice-due_date DATE = ISO }, to | &&
-                  |{ invoice-payment-t_account[ 1 ]-name }, IBAN { invoice-payment-t_account[ 1 ]-id }, | &&
+                  |{ <temp11>-name }, IBAN { <temp14>-id }, | &&
                   |with the invoice number as the reference.| ).
 
   ENDMETHOD.
