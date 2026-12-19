@@ -127,13 +127,14 @@ CLASS zabapdoc_cl_adoc_smp_docx IMPLEMENTATION.
 
     LOOP AT zabapdoc_cl_adoc_smp_data=>items( ) INTO DATA(ls_item).
       " a quantity with its unit as a person reads it, the amount of quantity and price
+      DATA(lv_amount) = CONV zabapdoc_cl_adoc_smp_data=>ty_amount( ls_item-quantity * ls_item-price ).
       INSERT VALUE #( position = ls_item-position
                       number   = ls_item-number
                       name     = ls_item-name
                       quantity = |{ CONV i( ls_item-quantity ) } { ls_item-unit_text }|
-                      amount   = ls_item-quantity * ls_item-price
+                      amount   = lv_amount
                       currency = zabapdoc_cl_adoc_smp_data=>currency ) INTO TABLE result-t_items.
-      result-total = result-total + ls_item-quantity * ls_item-price.
+      result-total = result-total + lv_amount.
     ENDLOOP.
 
   ENDMETHOD.
