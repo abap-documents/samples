@@ -191,7 +191,7 @@ CLASS zabapdoc_cl_adoc_smp_zugferd IMPLEMENTATION.
 
   METHOD amount.
 
-    result = |{ val DECIMALS = 2 } EUR|.
+    result = |{ val DECIMALS = 2 } { zabapdoc_cl_adoc_smp_data=>currency }|.
 
   ENDMETHOD.
 
