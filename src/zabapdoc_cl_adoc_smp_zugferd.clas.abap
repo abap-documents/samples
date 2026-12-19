@@ -30,7 +30,8 @@ CLASS zabapdoc_cl_adoc_smp_zugferd DEFINITION
       IMPORTING
         invoice TYPE zabapdoc_cl_adoc_einv=>ty_s_invoice
         layout  TYPE REF TO zabapdoc_cl_adoc_pdf_layout
-        pdf     TYPE REF TO zabapdoc_cl_adoc_pdf.
+        pdf     TYPE REF TO zabapdoc_cl_adoc_pdf
+        bold    TYPE REF TO zabapdoc_if_adoc_pdf_font.
 
     CLASS-METHODS lines
       IMPORTING
@@ -89,7 +90,8 @@ CLASS zabapdoc_cl_adoc_smp_zugferd IMPLEMENTATION.
 
     letterhead( invoice = invoice
                 layout  = lo_layout
-                pdf     = result ).
+                pdf     = result
+                bold    = lo_bold ).
     lines( invoice = invoice
            layout  = lo_layout
            bold    = lo_bold ).
@@ -113,7 +115,7 @@ CLASS zabapdoc_cl_adoc_smp_zugferd IMPLEMENTATION.
       x    = 20
       y    = 20
       h    = 12
-      font = pdf->font_ttf( zabapdoc_cl_adoc_pdf_font_emb=>bold( ) ) ).
+      font = bold ).
 
     layout->set_y( 38 ).
     layout->text( |{ ls_seller-name }, { ls_seller-address-line1 }, { ls_seller-address-post_code } { ls_seller-address-city }| &&
