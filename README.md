@@ -118,3 +118,5 @@ How the repository is built and checked: [AGENTS.md](AGENTS.md).
 ## License
 
 MIT - see [LICENSE](LICENSE).
+
+The scheduled and manual runs of `validate` resolve each library to its current main commit and log the revisions before testing. Pushes and pull requests keep the checked-in revisions for reproducible output.

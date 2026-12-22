@@ -29,12 +29,15 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: '39 3 * * *'
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: validate-${{ github.ref }}
+  group: validate-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -77,7 +80,12 @@ jobs:
       with:
         python-version: '3.12'
     - run: npm ci
+    - name: Test the latest main branches in scheduled and manual runs
+      if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+      run: node .github/scripts/latest.mjs
     - run: npm run auto_transpile
+    - run: npm run unit
+      if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
 
     - name: The files
       id: files
