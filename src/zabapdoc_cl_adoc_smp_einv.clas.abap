@@ -59,37 +59,52 @@ CLASS zabapdoc_cl_adoc_smp_einv IMPLEMENTATION.
 
   METHOD invoice.
 
-    DATA(ls_seller) = zabapdoc_cl_adoc_smp_data=>seller( ).
+    DATA ls_seller TYPE zabapdoc_cl_adoc_smp_data=>ty_s_party.
+    DATA temp3 TYPE zabapdoc_cl_adoc_einv=>ty_t_account.
+    DATA temp4 LIKE LINE OF temp3.
+    DATA temp1 TYPE zabapdoc_cl_adoc_smp_data=>ty_t_item.
+    DATA ls_item LIKE LINE OF temp1.
+      DATA temp2 TYPE zabapdoc_cl_adoc_einv=>ty_s_line.
+    ls_seller = zabapdoc_cl_adoc_smp_data=>seller( ).
 
-    result = VALUE #(
-      number          = number
-      issue_date      = zabapdoc_cl_adoc_smp_data=>date
-      type_code       = zabapdoc_cl_adoc_einv=>type_codes-invoice
-      currency        = zabapdoc_cl_adoc_smp_data=>currency
-      due_date        = zabapdoc_cl_adoc_smp_data=>date + 30
-      " the Leitweg-ID of a German buyer; made up, as everything here
-      buyer_reference = `04011000-12345-34`
-      order_ref       = zabapdoc_cl_adoc_smp_data=>order_number
-      seller          = party( ls_seller )
-      buyer           = party( zabapdoc_cl_adoc_smp_data=>buyer( ) )
-      delivery        = VALUE #( date = zabapdoc_cl_adoc_smp_data=>date )
-      payment         = VALUE #( means_code = `58`
-                                 t_account  = VALUE #( ( id = ls_seller-iban name = ls_seller-name ) )
-                                 terms      = `Payable within 30 days net` ) ).
+    CLEAR result.
+    result-number = number.
+    result-issue_date = zabapdoc_cl_adoc_smp_data=>date.
+    result-type_code = zabapdoc_cl_adoc_einv=>type_codes-invoice.
+    result-currency = zabapdoc_cl_adoc_smp_data=>currency.
+    result-due_date = zabapdoc_cl_adoc_smp_data=>date + 30.
+    result-buyer_reference = `04011000-12345-34`.
+    result-order_ref = zabapdoc_cl_adoc_smp_data=>order_number.
+    result-seller = party( ls_seller ).
+    result-buyer = party( zabapdoc_cl_adoc_smp_data=>buyer( ) ).
+    CLEAR result-delivery.
+    result-delivery-date = zabapdoc_cl_adoc_smp_data=>date.
+    CLEAR result-payment.
+    result-payment-means_code = `58`.
+    CLEAR temp3.
+    temp4-id = ls_seller-iban.
+    temp4-name = ls_seller-name.
+    INSERT temp4 INTO TABLE temp3.
+    result-payment-t_account = temp3.
+    result-payment-terms = `Payable within 30 days net`.
     " XRechnung asks for a contact at the seller
-    result-seller-contact = VALUE #( name  = `Accounts receivable`
-                                     phone = ls_seller-phone
-                                     email = ls_seller-email ).
+    CLEAR result-seller-contact.
+    result-seller-contact-name = `Accounts receivable`.
+    result-seller-contact-phone = ls_seller-phone.
+    result-seller-contact-email = ls_seller-email.
 
-    LOOP AT zabapdoc_cl_adoc_smp_data=>items( ) INTO DATA(ls_item).
-      INSERT VALUE #( id             = |{ ls_item-position }|
-                      name           = ls_item-name
-                      seller_item_id = ls_item-number
-                      quantity       = ls_item-quantity
-                      unit           = ls_item-unit
-                      net_price      = ls_item-price
-                      vat_category   = `S`
-                      vat_rate       = ls_item-vat_rate ) INTO TABLE result-t_line.
+    temp1 = zabapdoc_cl_adoc_smp_data=>items( ).
+    LOOP AT temp1 INTO ls_item.
+      CLEAR temp2.
+      temp2-id = |{ ls_item-position }|.
+      temp2-name = ls_item-name.
+      temp2-seller_item_id = ls_item-number.
+      temp2-quantity = ls_item-quantity.
+      temp2-unit = ls_item-unit.
+      temp2-net_price = ls_item-price.
+      temp2-vat_category = `S`.
+      temp2-vat_rate = ls_item-vat_rate.
+      INSERT temp2 INTO TABLE result-t_line.
     ENDLOOP.
 
     " the line amounts, the VAT breakdown and the totals - computed, not typed in
@@ -99,13 +114,17 @@ CLASS zabapdoc_cl_adoc_smp_einv IMPLEMENTATION.
 
   METHOD party.
 
-    result = VALUE #( name               = val-name
-                      vat_id             = val-vat_id
-                      electronic_address = VALUE #( id = val-email scheme = `EM` )
-                      address            = VALUE #( line1     = val-street
-                                                    post_code = val-post_code
-                                                    city      = val-city
-                                                    country   = val-country ) ).
+    CLEAR result.
+    result-name = val-name.
+    result-vat_id = val-vat_id.
+    CLEAR result-electronic_address.
+    result-electronic_address-id = val-email.
+    result-electronic_address-scheme = `EM`.
+    CLEAR result-address.
+    result-address-line1 = val-street.
+    result-address-post_code = val-post_code.
+    result-address-city = val-city.
+    result-address-country = val-country.
 
   ENDMETHOD.
 

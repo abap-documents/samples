@@ -77,8 +77,10 @@ CLASS zabapdoc_cl_adoc_smp_label IMPLEMENTATION.
 
   METHOD addresses.
 
-    DATA(ls_seller) = zabapdoc_cl_adoc_smp_data=>seller( ).
-    DATA(ls_buyer) = zabapdoc_cl_adoc_smp_data=>buyer( ).
+    DATA ls_seller TYPE zabapdoc_cl_adoc_smp_data=>ty_s_party.
+    DATA ls_buyer TYPE zabapdoc_cl_adoc_smp_data=>ty_s_party.
+    ls_seller = zabapdoc_cl_adoc_smp_data=>seller( ).
+    ls_buyer = zabapdoc_cl_adoc_smp_data=>buyer( ).
 
     label->text( x = 5 y = 5  height = 2 text = `FROM` ).
     label->text( x = 5 y = 10 height = 3 text = ls_seller-name ).
