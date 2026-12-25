@@ -131,9 +131,11 @@ Where a task of [TODO.md](TODO.md) left a choice open, what was taken and why.
   A sample is copied by hand and renamed with it; this repository has no copy of a context
   class. Both are left out.
 - **0.1 The libraries in the unit tests** are checked out at the commits of
-  `.github/upstream.json` by `.github/scripts/upstream.mjs` into `node/upstream/` and copied
-  beside `src/` without their unit tests and without their package - only the tests of the
-  samples run.
+  `.github/upstream.json` by `adoc-prepare` (the shared package `@abap-documents/tools`) into
+  `deps/` and copied beside `src/` without their unit tests and without their package - only
+  the tests of the samples run. `.github/702.json` names the downport of each of those commits
+  for the 7.02 lint; `adoc-deps` in `npm run check` keeps the `dependencies` of the abaplint
+  configurations in step with both files.
 - **0.1 The placeholder** `zabapdoc_cl_adoc_smp_hello` printed one line with abap-pdf; it went
   with the first sample and is no longer in `src/`.
 - **0.2 The downport is committed as `samples`** with `noreply@example.com`, no account of a
