@@ -109,7 +109,7 @@ CLASS zabapdoc_cl_adoc_smp_letter IMPLEMENTATION.
 
     result = VALUE #(
       ( `Dear Sir or Madam,` )
-      ( `thank you for your order 4500012345 of fasteners, cable and accessories. We are glad to confirm it ` &&
+      ( `Thank you for your order 4500012345 of fasteners, cable and accessories. We are glad to confirm it ` &&
         `in full. As the bolts in the sizes M10 and M12 are being plated this week, we deliver the order in ` &&
         `two parts: everything in stock leaves our warehouse on Monday, the rest follows nine days later. ` &&
         `The second part is sent at our cost.` )

@@ -3,6 +3,7 @@ CLASS ltcl_test DEFINITION FINAL
 
   PRIVATE SECTION.
     METHODS last_item_on_page_2 FOR TESTING RAISING cx_static_check.
+    METHODS total_per_unit FOR TESTING RAISING cx_static_check.
     METHODS two_pages FOR TESTING RAISING cx_static_check.
 
 ENDCLASS.
@@ -22,6 +23,15 @@ CLASS ltcl_test IMPLEMENTATION.
                                          act = lo_pdf->page( 2 )->content( ) ).
     cl_abap_unit_assert=>assert_char_np( exp = |*{ lv_last }*|
                                          act = lo_pdf->page( 1 )->content( ) ).
+
+  ENDMETHOD.
+
+  METHOD total_per_unit.
+
+    " metres and kilograms are not added to pieces
+    cl_abap_unit_assert=>assert_equals(
+      exp = `10003 pc, 50 m, 2 kg`
+      act = zabapdoc_cl_adoc_smp_delivery=>total_text( zabapdoc_cl_adoc_smp_data=>items( ) ) ).
 
   ENDMETHOD.
 

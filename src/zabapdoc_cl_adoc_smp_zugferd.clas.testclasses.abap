@@ -3,6 +3,7 @@ CLASS ltcl_test DEFINITION FINAL
 
   PRIVATE SECTION.
     METHODS amount_due_on_the_page FOR TESTING RAISING cx_static_check.
+    METHODS decimals_on_the_page FOR TESTING RAISING cx_static_check.
     METHODS invoice_attached FOR TESTING RAISING cx_static_check.
     METHODS each_font_embedded_once FOR TESTING RAISING cx_static_check.
 
@@ -26,6 +27,22 @@ CLASS ltcl_test IMPLEMENTATION.
     lv_due = substring( val = lv_due off = 1 len = strlen( lv_due ) - 2 ).
     cl_abap_unit_assert=>assert_char_cp( exp = |*{ lv_due }*|
                                          act = lo_pdf->page( lo_pdf->page_count( ) )->content( ) ).
+
+  ENDMETHOD.
+
+  METHOD decimals_on_the_page.
+
+    " a quantity and a rate with decimals: the page says what the XML says
+    DATA(ls_invoice) = zabapdoc_cl_adoc_smp_einv=>invoice( ).
+    ls_invoice-t_line[ 1 ]-quantity = `2.5`.
+    ls_invoice-t_line[ 1 ]-vat_rate = `5.5`.
+    DATA(lo_pdf) = zabapdoc_cl_adoc_smp_zugferd=>document( ls_invoice ).
+    DATA(lo_font) = lo_pdf->font_ttf( zabapdoc_cl_adoc_pdf_font_emb=>regular( ) ).
+
+    cl_abap_unit_assert=>assert_char_cp( exp = |*{ lo_font->encode( `2.5 pc` ) }*|
+                                         act = lo_pdf->page( 1 )->content( ) ).
+    cl_abap_unit_assert=>assert_char_cp( exp = |*{ lo_font->encode( `5.5 %` ) }*|
+                                         act = lo_pdf->page( 1 )->content( ) ).
 
   ENDMETHOD.
 

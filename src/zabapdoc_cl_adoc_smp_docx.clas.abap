@@ -93,7 +93,7 @@ CLASS zabapdoc_cl_adoc_smp_docx IMPLEMENTATION.
                        alignment = zabapdoc_cl_adoc_docx_doc=>cs_alignment-right ).
     lo_doc->paragraph( text  = `Order confirmation {NUMBER}`
                        style = zabapdoc_cl_adoc_docx_doc=>cs_style-title ).
-    lo_doc->paragraph( `Dear Sir or Madam,<br>thank you for your order. We confirm the following <b>items</b>:` ).
+    lo_doc->paragraph( `Dear Sir or Madam,<br>Thank you for your order. We confirm the following <b>items</b>:` ).
 
     " one row of placeholders between {#T_ITEMS} and {/T_ITEMS}: fill( ) repeats it per item
     lo_doc->table( data       = VALUE ty_t_row( ( position = `{#T_ITEMS}{POSITION}`
@@ -131,7 +131,7 @@ CLASS zabapdoc_cl_adoc_smp_docx IMPLEMENTATION.
       INSERT VALUE #( position = ls_item-position
                       number   = ls_item-number
                       name     = ls_item-name
-                      quantity = |{ CONV i( ls_item-quantity ) } { ls_item-unit_text }|
+                      quantity = |{ zabapdoc_cl_adoc_smp_data=>number_text( ls_item-quantity ) } { ls_item-unit_text }|
                       amount   = lv_amount
                       currency = zabapdoc_cl_adoc_smp_data=>currency ) INTO TABLE result-t_items.
       result-total = result-total + lv_amount.
