@@ -6,6 +6,7 @@
 - The lines to sign on in the delivery note stay on one page with the sentence above them.
 - The comment on the SSCC of the shipping label says what adds the check digit: abap-label, not the printer.
 - abaplint 2.120.154 with every rule named in `abaplint.jsonc`, on or off with a reason; transpiler and runtime 2.15.6.
+- The libraries are taken at their current mains, among them abap-pdf 0.11.0 and abap-einvoice 0.7.0.
 
 ## 0.2.1
 
