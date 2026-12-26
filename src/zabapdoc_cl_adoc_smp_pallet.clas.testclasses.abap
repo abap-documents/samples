@@ -13,7 +13,8 @@ CLASS ltcl_test IMPLEMENTATION.
 
   METHOD one_page_of_the_label.
 
-    DATA(lo_file) = NEW zabapdoc_cl_adoc_pdf_reader( zabapdoc_cl_adoc_smp_pallet=>run( ) ).
+    DATA lo_file TYPE REF TO zabapdoc_cl_adoc_pdf_reader.
+    CREATE OBJECT lo_file TYPE zabapdoc_cl_adoc_pdf_reader EXPORTING CONTENT = zabapdoc_cl_adoc_smp_pallet=>run( ).
 
     cl_abap_unit_assert=>assert_equals( exp = 1
                                         act = lo_file->page_count( ) ).
@@ -27,7 +28,8 @@ CLASS ltcl_test IMPLEMENTATION.
 
   METHOD sscc_with_check_digit.
 
-    DATA(lo_pdf) = zabapdoc_cl_adoc_smp_pallet=>document( ).
+    DATA lo_pdf TYPE REF TO zabapdoc_cl_adoc_pdf.
+    lo_pdf = zabapdoc_cl_adoc_smp_pallet=>document( ).
 
     cl_abap_unit_assert=>assert_char_cp( exp = |*{ lo_pdf->font( )->encode( `(00)340123450000000017` ) }*|
                                          act = lo_pdf->page( 1 )->content( ) ).

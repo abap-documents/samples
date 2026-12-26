@@ -39,18 +39,27 @@ CLASS zabapdoc_cl_adoc_smp_einv_in IMPLEMENTATION.
 
   METHOD run.
 
-    DATA(lv_xml) = received( with_error ).
+    DATA lv_xml TYPE xstring.
+    DATA ls_invoice TYPE zabapdoc_cl_adoc_einv=>ty_s_invoice.
+    DATA temp5 LIKE LINE OF result.
+    DATA temp6 TYPE zabapdoc_cl_adoc_einv=>ty_t_finding.
+    DATA ls_finding LIKE LINE OF temp6.
+      DATA temp7 LIKE LINE OF result.
+    lv_xml = received( with_error ).
 
     " the syntax - CII or UBL - is told by the root element
-    DATA(ls_invoice) = zabapdoc_cl_adoc_einv=>read( lv_xml ).
-    INSERT |{ ls_invoice-number } of { ls_invoice-issue_date DATE = ISO } from { ls_invoice-seller-name }: | &&
-           |{ lines( ls_invoice-t_line ) } lines, { ls_invoice-totals-due } { ls_invoice-currency } due|
+    ls_invoice = zabapdoc_cl_adoc_einv=>read( lv_xml ).
+    temp5 = |{ ls_invoice-number } of { ls_invoice-issue_date DATE = ISO } from { ls_invoice-seller-name }: | &&
+|{ lines( ls_invoice-t_line ) } lines, { ls_invoice-totals-due } { ls_invoice-currency } due|.
+    INSERT temp5
            INTO TABLE result.
 
     " the profile is taken from the specification identifier of the file
-    LOOP AT zabapdoc_cl_adoc_einv=>validate( lv_xml ) INTO DATA(ls_finding).
-      INSERT |{ ls_finding-rule } ({ ls_finding-severity }, { ls_finding-term } { ls_finding-path }): | &&
-             |{ ls_finding-text }|
+    temp6 = zabapdoc_cl_adoc_einv=>validate( lv_xml ).
+    LOOP AT temp6 INTO ls_finding.
+      temp7 = |{ ls_finding-rule } ({ ls_finding-severity }, { ls_finding-term } { ls_finding-path }): | &&
+|{ ls_finding-text }|.
+      INSERT temp7
              INTO TABLE result.
     ENDLOOP.
 
@@ -58,7 +67,8 @@ CLASS zabapdoc_cl_adoc_smp_einv_in IMPLEMENTATION.
 
   METHOD received.
 
-    DATA(ls_invoice) = zabapdoc_cl_adoc_smp_einv=>invoice( ).
+    DATA ls_invoice TYPE zabapdoc_cl_adoc_einv=>ty_s_invoice.
+    ls_invoice = zabapdoc_cl_adoc_smp_einv=>invoice( ).
     IF with_error = abap_true.
       " a cent too much: the amount due is no longer the total less what was paid
       ls_invoice-totals-due = ls_invoice-totals-due + `0.01`.
