@@ -15,6 +15,7 @@ CLASS zabapdoc_cl_adoc_smp_pallet DEFINITION
     "! The SSCC one digit short: the GS1-128 adds the check digit
     CONSTANTS sscc TYPE string VALUE `(00)34012345000000001`.
 
+    "! The pallet label as a PDF
     CLASS-METHODS run
       RETURNING
         VALUE(result) TYPE xstring.
@@ -53,7 +54,8 @@ CLASS zabapdoc_cl_adoc_smp_pallet IMPLEMENTATION.
 
   METHOD matrix_text.
 
-    result = |ORDER { zabapdoc_cl_adoc_smp_data=>order_number } DELIVERY { zabapdoc_cl_adoc_smp_delivery=>number } PALLET 1/2|.
+    result = |ORDER { zabapdoc_cl_adoc_smp_data=>order_number } | &&
+             |DELIVERY { zabapdoc_cl_adoc_smp_delivery=>number } PALLET 1/2|.
 
   ENDMETHOD.
 
@@ -61,7 +63,7 @@ CLASS zabapdoc_cl_adoc_smp_pallet IMPLEMENTATION.
 
     " a page of the size of the label: width x height in mm
     result = zabapdoc_cl_adoc_pdf=>create( unit   = `mm`
-                                            format = `105x148` ).
+                                           format = `105x148` ).
     result->set_info( title = |Pallet label { zabapdoc_cl_adoc_pdf_barcode=>gs1_text( sscc ) }| ).
     DATA(lo_page) = result->add_page( ).
 
@@ -113,23 +115,23 @@ CLASS zabapdoc_cl_adoc_smp_pallet IMPLEMENTATION.
     page->text( x = 7 y = 86 val = |Order { zabapdoc_cl_adoc_smp_data=>order_number }| ).
     page->text( x = 7 y = 92 val = |Delivery { zabapdoc_cl_adoc_smp_delivery=>number }| ).
     zabapdoc_cl_adoc_pdf_barcode=>draw_symbol( page = page
-                                                type = zabapdoc_cl_adoc_pdf_barcode=>cs_type-datamatrix
-                                                val  = matrix_text( )
-                                                x    = 74
-                                                y    = 68
-                                                w    = 24
-                                                h    = 24 ).
+                                               type = zabapdoc_cl_adoc_pdf_barcode=>cs_type-datamatrix
+                                               val  = matrix_text( )
+                                               x    = 74
+                                               y    = 68
+                                               w    = 24
+                                               h    = 24 ).
 
     " the SSCC: the bars with ten modules of quiet zone on either side, its text below
     page->set_font( font = pdf->font( )
                     size = 8 )->text( x = 7 y = 105 val = `SSCC` ).
     zabapdoc_cl_adoc_pdf_barcode=>draw_symbol( page = page
-                                                type = zabapdoc_cl_adoc_pdf_barcode=>cs_type-code128
-                                                val  = sscc
-                                                x    = 12
-                                                y    = 109
-                                                w    = 81
-                                                h    = 24 ).
+                                               type = zabapdoc_cl_adoc_pdf_barcode=>cs_type-code128
+                                               val  = sscc
+                                               x    = 12
+                                               y    = 109
+                                               w    = 81
+                                               h    = 24 ).
     page->set_font( font = pdf->font( )
                     size = 11 )->text( x     = '52.5'
                                        y     = 139

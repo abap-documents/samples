@@ -24,18 +24,18 @@ CLASS zabapdoc_cl_adoc_smp_docx DEFINITION
       END OF ty_s_item.
     TYPES ty_t_item TYPE STANDARD TABLE OF ty_s_item WITH EMPTY KEY.
 
-    "! The data of the template: a component per placeholder
     TYPES:
+      "! The data of the template: a component per placeholder
       BEGIN OF ty_s_order,
-        number    TYPE string,
-        date      TYPE d,
-        name      TYPE string,
-        street    TYPE string,
-        city      TYPE string,
-        note      TYPE string,
-        total     TYPE zabapdoc_cl_adoc_smp_data=>ty_amount,
-        currency  TYPE c LENGTH 5,
-        t_items   TYPE ty_t_item,
+        number   TYPE string,
+        date     TYPE d,
+        name     TYPE string,
+        street   TYPE string,
+        city     TYPE string,
+        note     TYPE string,
+        total    TYPE zabapdoc_cl_adoc_smp_data=>ty_amount,
+        currency TYPE c LENGTH 5,
+        t_items  TYPE ty_t_item,
       END OF ty_s_order.
 
     "! The order confirmation: the template filled with the order
@@ -55,8 +55,8 @@ CLASS zabapdoc_cl_adoc_smp_docx DEFINITION
 
   PRIVATE SECTION.
 
-    "! The row of the table of the template: a placeholder per column
     TYPES:
+      "! The row of the table of the template: a placeholder per column
       BEGIN OF ty_s_row,
         position TYPE string,
         number   TYPE string,
@@ -74,7 +74,7 @@ CLASS zabapdoc_cl_adoc_smp_docx IMPLEMENTATION.
   METHOD run.
 
     result = zabapdoc_cl_adoc_docx=>fill( template = template( )
-                                           data     = order( ) ).
+                                          data     = order( ) ).
 
   ENDMETHOD.
 

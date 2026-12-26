@@ -35,7 +35,7 @@ CLASS ltcl_test IMPLEMENTATION.
   METHOD no_placeholder_left.
 
     DATA(lo_log) = zabapdoc_cl_adoc_docx=>fill_with_log( template = zabapdoc_cl_adoc_smp_docx=>template( )
-                                                          data     = zabapdoc_cl_adoc_smp_docx=>order( ) ).
+                                                         data     = zabapdoc_cl_adoc_smp_docx=>order( ) ).
 
     cl_abap_unit_assert=>assert_initial( lo_log->missing( ) ).
 

@@ -102,13 +102,14 @@ CLASS zabapdoc_cl_adoc_smp_chart IMPLEMENTATION.
                     w    = 170 ).
     lo_layout->set_y( lv_top + 170 * lo_chart->height( ) / lo_chart->width( ) + 6 ).
 
-    lo_layout->table( columns     = VALUE #( ( name = `QUARTER` title = `Quarter` )
-                                             ( name = `ACME`    title = zabapdoc_cl_adoc_smp_data=>seller( )-name align = `R` )
-                                             ( name = `EXAMPLE` title = zabapdoc_cl_adoc_smp_data=>buyer( )-name align = `R` ) )
-                      rows        = revenue( )
-                      header_font = result->font( `Helvetica-Bold` )
-                      options     = VALUE #( t_sum  = VALUE #( ( `ACME` ) ( `EXAMPLE` ) )
-                                             border = zabapdoc_cl_adoc_pdf_layout=>cs_border-rows ) ).
+    lo_layout->table(
+      columns     = VALUE #( ( name = `QUARTER` title = `Quarter` )
+                             ( name = `ACME`    title = zabapdoc_cl_adoc_smp_data=>seller( )-name align = `R` )
+                             ( name = `EXAMPLE` title = zabapdoc_cl_adoc_smp_data=>buyer( )-name  align = `R` ) )
+      rows        = revenue( )
+      header_font = result->font( `Helvetica-Bold` )
+      options     = VALUE #( t_sum  = VALUE #( ( `ACME` ) ( `EXAMPLE` ) )
+                             border = zabapdoc_cl_adoc_pdf_layout=>cs_border-rows ) ).
 
   ENDMETHOD.
 

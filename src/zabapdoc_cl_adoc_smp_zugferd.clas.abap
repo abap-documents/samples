@@ -14,6 +14,7 @@ CLASS zabapdoc_cl_adoc_smp_zugferd DEFINITION
     "
     "   DATA(lv_pdf) = zabapdoc_cl_adoc_smp_zugferd=>run( ).
 
+    "! The invoice as a PDF/A-3 with its XML inside
     CLASS-METHODS run
       RETURNING
         VALUE(result) TYPE xstring.
@@ -33,7 +34,7 @@ CLASS zabapdoc_cl_adoc_smp_zugferd DEFINITION
         pdf     TYPE REF TO zabapdoc_cl_adoc_pdf
         bold    TYPE REF TO zabapdoc_if_adoc_pdf_font.
 
-    CLASS-METHODS lines
+    CLASS-METHODS items
       IMPORTING
         invoice TYPE zabapdoc_cl_adoc_einv=>ty_s_invoice
         layout  TYPE REF TO zabapdoc_cl_adoc_pdf_layout
@@ -63,10 +64,11 @@ CLASS zabapdoc_cl_adoc_smp_zugferd IMPLEMENTATION.
     DATA(lo_pdf) = document( ls_invoice ).
 
     " the XML of the same data; attach_invoice( ) makes the file PDF/A-3
-    lo_pdf->attach_invoice( xml   = zabapdoc_cl_adoc_einv=>write( invoice = ls_invoice
-                                                                    syntax  = zabapdoc_cl_adoc_einv=>syntaxes-cii
-                                                                    profile = zabapdoc_cl_adoc_einv=>profiles-en16931 )
-                            level = `EN 16931` ).
+    lo_pdf->attach_invoice(
+      xml   = zabapdoc_cl_adoc_einv=>write( invoice = ls_invoice
+                                            syntax  = zabapdoc_cl_adoc_einv=>syntaxes-cii
+                                            profile = zabapdoc_cl_adoc_einv=>profiles-en16931 )
+      level = `EN 16931` ).
     result = lo_pdf->render( ).
 
   ENDMETHOD.
@@ -92,7 +94,7 @@ CLASS zabapdoc_cl_adoc_smp_zugferd IMPLEMENTATION.
                 layout  = lo_layout
                 pdf     = result
                 bold    = lo_bold ).
-    lines( invoice = invoice
+    items( invoice = invoice
            layout  = lo_layout
            bold    = lo_bold ).
     totals( invoice = invoice
@@ -118,10 +120,11 @@ CLASS zabapdoc_cl_adoc_smp_zugferd IMPLEMENTATION.
       font = bold ).
 
     layout->set_y( 38 ).
-    layout->text( |{ ls_seller-name }, { ls_seller-address-line1 }, { ls_seller-address-post_code } { ls_seller-address-city }| &&
-                  |, VAT id { ls_seller-vat_id }| ).
+    layout->text( |{ ls_seller-name }, { ls_seller-address-line1 }, | &&
+                  |{ ls_seller-address-post_code } { ls_seller-address-city }, VAT id { ls_seller-vat_id }| ).
     layout->add_space( 3 ).
-    layout->text( |{ ls_buyer-name }\n{ ls_buyer-address-line1 }\n{ ls_buyer-address-post_code } { ls_buyer-address-city }| ).
+    layout->text( |{ ls_buyer-name }\n{ ls_buyer-address-line1 }\n| &&
+                  |{ ls_buyer-address-post_code } { ls_buyer-address-city }| ).
     layout->add_space( 6 ).
     layout->rich_text( |<b>Invoice { invoice-number }</b>| ).
     layout->text( |Date { invoice-issue_date DATE = ISO } - your order { invoice-order_ref } - | &&
@@ -130,7 +133,7 @@ CLASS zabapdoc_cl_adoc_smp_zugferd IMPLEMENTATION.
 
   ENDMETHOD.
 
-  METHOD lines.
+  METHOD items.
 
     DATA lt_row TYPE zabapdoc_cl_adoc_pdf_layout=>ty_t_text_row.
 
@@ -169,11 +172,11 @@ CLASS zabapdoc_cl_adoc_smp_zugferd IMPLEMENTATION.
                       ( amount( ls_vat-tax_amount ) ) ) INTO TABLE lt_row.
     ENDLOOP.
     layout->ensure_space( 40 ).
-    layout->table_text( columns = VALUE #( ( title = `VAT breakdown` )
-                                           ( title = `VAT`  width = 30 align = `R` ) )
-                        rows    = lt_row
+    layout->table_text( columns     = VALUE #( ( title = `VAT breakdown` )
+                                               ( title = `VAT` width = 30 align = `R` ) )
+                        rows        = lt_row
                         header_font = bold
-                        options = VALUE #( border = zabapdoc_cl_adoc_pdf_layout=>cs_border-rows ) ).
+                        options     = VALUE #( border = zabapdoc_cl_adoc_pdf_layout=>cs_border-rows ) ).
     layout->add_space( 3 ).
 
     layout->text( val   = |Total without VAT { amount( invoice-totals-net_total ) }\n| &&

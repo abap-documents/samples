@@ -52,10 +52,12 @@ CLASS zabapdoc_cl_adoc_smp_data DEFINITION
     "! The day of every document of the samples
     CONSTANTS date TYPE d VALUE '20270115'.
 
+    "! Who sells: the sender of every document
     CLASS-METHODS seller
       RETURNING
         VALUE(result) TYPE ty_s_party.
 
+    "! Who buys: the recipient of every document
     CLASS-METHODS buyer
       RETURNING
         VALUE(result) TYPE ty_s_party.
@@ -159,7 +161,8 @@ CLASS zabapdoc_cl_adoc_smp_data IMPLEMENTATION.
              `<rect x="0" y="0" width="40" height="40" rx="6" fill="#1F4E79"/>` &&
              `<path d="M8 28 L20 10 L32 28 Z" fill="#FFFFFF"/>` &&
              `<rect x="17" y="21" width="6" height="7" fill="#1F4E79"/>` &&
-             `<text x="48" y="27" font-family="Helvetica" font-size="20" font-weight="bold" fill="#1F4E79">ACME GmbH</text>` &&
+             `<text x="48" y="27" font-family="Helvetica" font-size="20" font-weight="bold" ` &&
+             `fill="#1F4E79">ACME GmbH</text>` &&
              `</svg>`.
 
   ENDMETHOD.

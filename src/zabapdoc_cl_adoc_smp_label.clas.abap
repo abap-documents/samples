@@ -13,7 +13,7 @@ CLASS zabapdoc_cl_adoc_smp_label DEFINITION
     "
     "   DATA(lv_program) = zabapdoc_cl_adoc_smp_label=>run( ).
 
-    "! The SSCC one digit short: the printer adds the check digit
+    "! The SSCC one digit short: abap-label adds the check digit
     CONSTANTS sscc TYPE string VALUE `(00)34012345000000002`.
     CONSTANTS tracking TYPE string VALUE `https://track.example/80004711`.
 
@@ -62,8 +62,8 @@ CLASS zabapdoc_cl_adoc_smp_label IMPLEMENTATION.
 
     " every position and size in millimetres: the class computes the dots
     result = zabapdoc_cl_adoc_label=>create( width      = 100
-                                              height     = 150
-                                              resolution = zabapdoc_cl_adoc_label=>cs_resolution-dpmm8 ).
+                                             height     = 150
+                                             resolution = zabapdoc_cl_adoc_label=>cs_resolution-dpmm8 ).
 
     result->box( x = 2 y = 2 width = 96 height = 146 thickness = '0.5' ).
     result->line( x1 = 2 y1 = 24 x2 = 98 y2 = 24 thickness = '0.5' ).

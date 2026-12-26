@@ -33,8 +33,8 @@ CLASS ltcl_test IMPLEMENTATION.
 
     DATA(lv_pdf) = zabapdoc_cl_adoc_smp_zugferd=>run( ).
     DATA(lv_file) = zabapdoc_cl_adoc_pdf_reader=>text_of( data = lv_pdf
-                                                           off  = 0
-                                                           len  = xstrlen( lv_pdf ) ).
+                                                          off  = 0
+                                                          len  = xstrlen( lv_pdf ) ).
 
     " PDF/A-3 with the XML of Factur-X, the profile in the metadata
     cl_abap_unit_assert=>assert_char_cp( exp = `*<pdfaid:part>3</pdfaid:part>*`
@@ -50,8 +50,8 @@ CLASS ltcl_test IMPLEMENTATION.
 
     DATA(lv_pdf) = zabapdoc_cl_adoc_smp_zugferd=>run( ).
     DATA(lv_file) = zabapdoc_cl_adoc_pdf_reader=>text_of( data = lv_pdf
-                                                           off  = 0
-                                                           len  = xstrlen( lv_pdf ) ).
+                                                          off  = 0
+                                                          len  = xstrlen( lv_pdf ) ).
 
     " the regular and the bold cut of the built-in font - the logo shares the bold one
     cl_abap_unit_assert=>assert_equals( exp = 2
