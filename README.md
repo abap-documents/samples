@@ -36,7 +36,7 @@ that wraps and runs on to the next page, the logo in the header and "Page x of y
 ### A delivery note - abap-pdf
 
 `zabapdoc_cl_adoc_smp_delivery` - the items as a table that runs over a page break with its
-header row repeated, the quantities added up, the delivery number as a Code 128.
+header row repeated, the quantities added up per unit, the delivery number as a Code 128.
 
 <img width="300" alt="The first page of the delivery note" src="docs/delivery.png" />
 

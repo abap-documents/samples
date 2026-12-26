@@ -7,8 +7,8 @@ CLASS zabapdoc_cl_adoc_smp_delivery DEFINITION
 
     " A delivery note with abap-pdf: the items of smp_data as a table that
     " runs over a page break with its header row repeated, the quantities
-    " added up below it, and the delivery number as a Code 128 that the
-    " goods receipt scans.
+    " added up per unit below it, and the delivery number as a Code 128 that
+    " the goods receipt scans.
     "
     "   DATA(lv_pdf) = zabapdoc_cl_adoc_smp_delivery=>run( ).
 
@@ -26,10 +26,17 @@ CLASS zabapdoc_cl_adoc_smp_delivery DEFINITION
         position TYPE i,
         number   TYPE string,
         name     TYPE string,
-        quantity TYPE i,
+        quantity TYPE string,
         unit     TYPE string,
       END OF ty_s_row.
     TYPES ty_t_row TYPE STANDARD TABLE OF ty_s_row WITH EMPTY KEY.
+
+    TYPES:
+      BEGIN OF ty_s_total,
+        unit     TYPE string,
+        quantity TYPE zabapdoc_cl_adoc_smp_data=>ty_quantity,
+      END OF ty_s_total.
+    TYPES ty_t_total TYPE STANDARD TABLE OF ty_s_total WITH EMPTY KEY.
 
     CLASS-METHODS document
       RETURNING
@@ -44,6 +51,13 @@ CLASS zabapdoc_cl_adoc_smp_delivery DEFINITION
       IMPORTING
         layout TYPE REF TO zabapdoc_cl_adoc_pdf_layout
         pdf    TYPE REF TO zabapdoc_cl_adoc_pdf.
+
+    "! The quantities added up, one sum per unit: `10003 pc, 50 m, 2 kg`
+    CLASS-METHODS total_text
+      IMPORTING
+        items         TYPE zabapdoc_cl_adoc_smp_data=>ty_t_item
+      RETURNING
+        VALUE(result) TYPE string.
 
     CLASS-METHODS signature
       IMPORTING
@@ -127,15 +141,16 @@ CLASS zabapdoc_cl_adoc_smp_delivery IMPLEMENTATION.
 
     DATA lt_row TYPE ty_t_row.
 
-    LOOP AT zabapdoc_cl_adoc_smp_data=>items( ) INTO DATA(ls_item).
+    DATA(lt_item) = zabapdoc_cl_adoc_smp_data=>items( ).
+    LOOP AT lt_item INTO DATA(ls_item).
       INSERT VALUE #( position = ls_item-position
                       number   = ls_item-number
                       name     = ls_item-name
-                      quantity = ls_item-quantity
+                      quantity = zabapdoc_cl_adoc_smp_data=>number_text( ls_item-quantity )
                       unit     = ls_item-unit_text ) INTO TABLE lt_row.
     ENDLOOP.
 
-    " the header row comes back on the next page, the sum below the last row
+    " the header row comes back on the next page
     layout->table( columns     = VALUE #( ( name = `POSITION` title = `Pos.`        width = 14 align = `R` )
                                           ( name = `NUMBER`   title = `Article`     width = 26 )
                                           ( name = `NAME`     title = `Description` )
@@ -143,15 +158,38 @@ CLASS zabapdoc_cl_adoc_smp_delivery IMPLEMENTATION.
                                           ( name = `UNIT`     title = `Unit`        width = 14 ) )
                    rows        = lt_row
                    header_font = pdf->font( `Helvetica-Bold` )
-                   options     = VALUE #( t_sum      = VALUE #( ( `QUANTITY` ) )
-                                          total_text = `Total`
-                                          border     = zabapdoc_cl_adoc_pdf_layout=>cs_border-rows
-                                          zebra      = `F2F2F2` ) ).
+                   options     = VALUE #( border = zabapdoc_cl_adoc_pdf_layout=>cs_border-rows
+                                          zebra  = `F2F2F2` ) ).
+
+    " the sum below the last row. The items have several units, so it is not the
+    " t_sum of the table, which would add metres to pieces
+    layout->add_space( 2 )->ensure_space( 10 )->set_font( font = pdf->font( `Helvetica-Bold` )
+                                                          size = 10 ).
+    layout->text( |Total { total_text( lt_item ) }| )->set_font( font = pdf->font( )
+                                                                 size = 10 ).
 
     signature( layout = layout
                pdf    = pdf ).
 
   ENDMETHOD.
+
+  METHOD total_text.
+    DATA lt_total TYPE ty_t_total.
+
+    LOOP AT items INTO DATA(ls_item).
+      IF NOT line_exists( lt_total[ unit = ls_item-unit_text ] ).
+        INSERT VALUE #( unit = ls_item-unit_text ) INTO TABLE lt_total.
+      ENDIF.
+      DATA(lr_total) = REF #( lt_total[ unit = ls_item-unit_text ] ).
+      lr_total->quantity = lr_total->quantity + ls_item-quantity.
+    ENDLOOP.
+
+    LOOP AT lt_total INTO DATA(ls_total).
+      result = |{ result }{ COND #( WHEN sy-tabix > 1 THEN `, ` ) }| &&
+               |{ zabapdoc_cl_adoc_smp_data=>number_text( ls_total-quantity ) } { ls_total-unit }|.
+    ENDLOOP.
+  ENDMETHOD.
+
 
   METHOD signature.
 

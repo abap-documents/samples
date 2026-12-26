@@ -68,6 +68,14 @@ CLASS zabapdoc_cl_adoc_smp_data DEFINITION
       RETURNING
         VALUE(result) TYPE ty_t_item.
 
+    "! A quantity or a rate as a person reads it: its decimals without the
+    "! zeros at the end - 100 and 2.5, not 100.000 and not 3
+    CLASS-METHODS number_text
+      IMPORTING
+        val           TYPE ty_quantity
+      RETURNING
+        VALUE(result) TYPE string.
+
     "! The logo of the seller, an SVG drawn for these samples
     CLASS-METHODS logo
       RETURNING
@@ -153,6 +161,13 @@ CLASS zabapdoc_cl_adoc_smp_data IMPLEMENTATION.
     ENDLOOP.
 
   ENDMETHOD.
+
+  METHOD number_text.
+    result = shift_right( val = shift_right( val = |{ val }|
+                                             sub = `0` )
+                          sub = `.` ).
+  ENDMETHOD.
+
 
   METHOD logo.
 

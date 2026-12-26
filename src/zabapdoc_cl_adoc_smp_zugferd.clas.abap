@@ -143,9 +143,9 @@ CLASS zabapdoc_cl_adoc_smp_zugferd IMPLEMENTATION.
       DATA(lv_unit) = VALUE #( lt_item[ unit = ls_line-unit ]-unit_text DEFAULT ls_line-unit ).
       INSERT VALUE #( ( ls_line-id )
                       ( ls_line-name )
-                      ( |{ CONV i( ls_line-quantity ) } { lv_unit }| )
+                      ( |{ zabapdoc_cl_adoc_smp_data=>number_text( CONV #( ls_line-quantity ) ) } { lv_unit }| )
                       ( amount( CONV #( ls_line-net_price ) ) )
-                      ( |{ ls_line-vat_rate DECIMALS = 0 } %| )
+                      ( |{ zabapdoc_cl_adoc_smp_data=>number_text( CONV #( ls_line-vat_rate ) ) } %| )
                       ( amount( ls_line-net_amount ) ) ) INTO TABLE lt_row.
     ENDLOOP.
 
@@ -168,7 +168,8 @@ CLASS zabapdoc_cl_adoc_smp_zugferd IMPLEMENTATION.
 
     " the VAT breakdown, one row per category and rate
     LOOP AT invoice-t_vat INTO DATA(ls_vat).
-      INSERT VALUE #( ( |VAT { ls_vat-rate DECIMALS = 0 } % on { amount( ls_vat-taxable_amount ) }| )
+      INSERT VALUE #( ( |VAT { zabapdoc_cl_adoc_smp_data=>number_text( CONV #( ls_vat-rate ) ) } % | &&
+                        |on { amount( ls_vat-taxable_amount ) }| )
                       ( amount( ls_vat-tax_amount ) ) ) INTO TABLE lt_row.
     ENDLOOP.
     layout->ensure_space( 40 ).

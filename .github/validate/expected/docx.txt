@@ -1,7 +1,7 @@
 Example AG\nSample Road 2\n20095 Hamburg
 Berlin, 01/15/2027
 Order confirmation 4500012345
-Dear Sir or Madam,\nthank you for your order. We confirm the following items:
+Dear Sir or Madam,\nThank you for your order. We confirm the following items:
 | Pos. | Article | Description | Quantity | Amount |
 | 10 | B-6-20 | Hex bolt M6 x 20, zinc plated | 100 pc | 12.00 EUR |
 | 20 | B-6-30 | Hex bolt M6 x 30, zinc plated | 200 pc | 36.00 EUR |
