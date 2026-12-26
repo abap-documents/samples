@@ -68,19 +68,21 @@ two of them at once, is here.
 | abap-chart | [abap-documents/abap-chart](https://github.com/abap-documents/abap-chart) | the report with a chart |
 | abap-docx | [abap-documents/abap-docx](https://github.com/abap-documents/abap-docx) | the order confirmation from a Word template |
 
-A library is added when its first sample is written, in three places: `abaplint.jsonc` and
-`.github/abaplint/abap_cloud.jsonc` (from its `main`), `.github/abaplint/abap_702.jsonc` (from
-its branch `702`), and `.github/upstream.json` (the commit the unit tests take). To move a
-library to a newer commit: change the commit in `.github/upstream.json`, run `npm test`, and
-say in the change what the library has more.
+A library is added when its first sample is written, in two manifests: `.github/upstream.json`
+(the commit of its `main` for the lints and the unit tests) and `.github/702.json` (the commit
+of its branch `702`, the downport of the same source, for the 7.02 lint). `npx adoc-deps --write`
+then writes the `dependencies` of the abaplint configurations from both. To move a library to a
+newer commit: change the commit in both manifests, run `npm test`, and say in the change what
+the library has more.
 
 ## Build & validation
 
 ```bash
 npm ci
-npm run lint                  # Standard ABAP (v750), the libraries from their main
+npm run lint                  # Standard ABAP (v750), the libraries of deps/, else their main
 npm run lint:cloud            # ABAP Cloud
-npm run check                 # both lints, and test/ in sync with the test classes
+npm run check                 # both lints, the dependencies of the abaplint configurations,
+                              # and test/ in sync with the test classes
 npm run auto_transpile        # the libraries at their pinned commits beside src/, ABAP -> JS
 npm run unit                  # the unit tests of the samples in Node.js
 npm test                      # all of the above
@@ -91,9 +93,13 @@ npm run downport              # rewrites src/ to 7.02 syntax - never commit the 
 What runs without an SAP system proves that the code parses, lints and runs under the
 transpiler - not that a system activates it.
 
+`abaplint.jsonc` names every rule of abaplint: on where a sample stays as easy to read, off with
+the reason beside it. A new rule of a newer abaplint is added there, one way or the other.
+
 CI on every pull request and push to `main`:
 
-- `ABAP_STANDARD`, `ABAP_CLOUD`: the lints.
+- `ABAP_STANDARD`, `ABAP_CLOUD`: the lints, against the current `main` of the libraries - they do
+  not fill `deps/`, so abaplint clones it.
 - `test_unit`: the transpiled unit tests as `main` ships and after the downport (linted at
   7.02 against the branches `702` of the libraries).
 - `validate`: `.github/scripts/samples-write.mjs` writes the file of every sample - every public
@@ -106,6 +112,8 @@ CI on every pull request and push to `main`:
   saxes and resvg.
   Every check that runs also gets a file broken on purpose and has to reject it. The files, the
   reports and a picture of the first page of every PDF and SVG are the artifact `samples`.
+  Pushes and pull requests take the pinned commits of the libraries; the nightly and the manual
+  runs take the current `main` of each and log the commits (`.github/scripts/latest.mjs`).
 - `auto_downport` pushes the downport to the branch `702` on every push to `main`, `ABAP_702`
   lints it there.
 
@@ -116,7 +124,7 @@ defect.
 ## Adding a sample
 
 1. The class `zabapdoc_cl_adoc_smp_<topic>` with `run( )` and its unit test.
-2. When it needs a library that is not there yet: the three places of "The libraries".
+2. When it needs a library that is not there yet: the two manifests of "The libraries".
 3. When its file carries barcodes: their content in `.github/validate/barcodes.json`; when it
    is a DOCX: the text python-docx reads back in `.github/validate/expected/<name>.txt`.
 4. Nothing in the workflow: `validate` picks the sample up.

@@ -14,6 +14,7 @@ CLASS zabapdoc_cl_adoc_smp_delivery DEFINITION
 
     CONSTANTS number TYPE string VALUE `80004711`.
 
+    "! The delivery note as a PDF
     CLASS-METHODS run
       RETURNING
         VALUE(result) TYPE xstring.
@@ -86,25 +87,26 @@ CLASS zabapdoc_cl_adoc_smp_delivery IMPLEMENTATION.
     DATA(ls_buyer) = zabapdoc_cl_adoc_smp_data=>buyer( ).
     DATA(lo_page) = layout->page( ).
 
-    zabapdoc_cl_adoc_pdf_svg=>create( zabapdoc_cl_adoc_smp_data=>logo( ) )->draw( pdf  = pdf
-                                                                                    page = lo_page
-                                                                                    x    = 20
-                                                                                    y    = 20
-                                                                                    h    = 12 ).
+    zabapdoc_cl_adoc_pdf_svg=>create( zabapdoc_cl_adoc_smp_data=>logo( ) )->draw(
+      pdf  = pdf
+      page = lo_page
+      x    = 20
+      y    = 20
+      h    = 12 ).
 
     " the number as bars and as text: the scanner reads one, a person the other.
     " The bars leave ten modules of quiet zone to the right margin
     zabapdoc_cl_adoc_pdf_barcode=>draw_symbol( page = lo_page
-                                                type = zabapdoc_cl_adoc_pdf_barcode=>cs_type-code128
-                                                val  = number
-                                                x    = 140
-                                                y    = 20
-                                                w    = 45
-                                                h    = 12 ).
+                                               type = zabapdoc_cl_adoc_pdf_barcode=>cs_type-code128
+                                               val  = number
+                                               x    = 139
+                                               y    = 20
+                                               w    = 45
+                                               h    = 12 ).
     lo_page->set_text_color( `000000` ).
     lo_page->set_font( font = pdf->font( )
                        size = 9 ).
-    lo_page->text( x     = '162.5'
+    lo_page->text( x     = '161.5'
                    y     = 37
                    val   = number
                    align = `C` ).
@@ -153,8 +155,9 @@ CLASS zabapdoc_cl_adoc_smp_delivery IMPLEMENTATION.
 
   METHOD signature.
 
-    " two lines to sign on, side by side - drawn at fixed places below the table
-    layout->add_space( 8 )->text( `Goods received in good order:` )->ensure_space( 20 )->add_space( 12 ).
+    " two lines to sign on, side by side - drawn at fixed places below the table,
+    " on one page with the sentence above them
+    layout->add_space( 8 )->ensure_space( 25 )->text( `Goods received in good order:` )->add_space( 12 ).
     DATA(lv_y) = layout->y( ).
     DATA(lo_page) = layout->page( ).
     lo_page->line( x1 = 20  y1 = lv_y x2 = 90  y2 = lv_y ).

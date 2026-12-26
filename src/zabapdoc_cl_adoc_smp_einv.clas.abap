@@ -44,16 +44,16 @@ CLASS zabapdoc_cl_adoc_smp_einv IMPLEMENTATION.
   METHOD run.
 
     result = zabapdoc_cl_adoc_einv=>write( invoice = invoice( )
-                                            syntax  = zabapdoc_cl_adoc_einv=>syntaxes-cii
-                                            profile = zabapdoc_cl_adoc_einv=>profiles-xrechnung ).
+                                           syntax  = zabapdoc_cl_adoc_einv=>syntaxes-cii
+                                           profile = zabapdoc_cl_adoc_einv=>profiles-xrechnung ).
 
   ENDMETHOD.
 
   METHOD ubl.
 
     result = zabapdoc_cl_adoc_einv=>write( invoice = invoice( )
-                                            syntax  = zabapdoc_cl_adoc_einv=>syntaxes-ubl
-                                            profile = zabapdoc_cl_adoc_einv=>profiles-xrechnung ).
+                                           syntax  = zabapdoc_cl_adoc_einv=>syntaxes-ubl
+                                           profile = zabapdoc_cl_adoc_einv=>profiles-xrechnung ).
 
   ENDMETHOD.
 

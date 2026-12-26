@@ -14,6 +14,10 @@ CLASS zabapdoc_cl_adoc_smp_einv_in DEFINITION
     "
     " The first line says what was read, every further line is a finding.
 
+    "! What was read from the received file, and its findings
+    "!
+    "! @parameter with_error | take the file whose amount due is wrong
+    "! @parameter result | one text on the invoice, then one per finding
     CLASS-METHODS run
       IMPORTING
         with_error    TYPE abap_bool DEFAULT abap_false
@@ -45,7 +49,8 @@ CLASS zabapdoc_cl_adoc_smp_einv_in IMPLEMENTATION.
 
     " the profile is taken from the specification identifier of the file
     LOOP AT zabapdoc_cl_adoc_einv=>validate( lv_xml ) INTO DATA(ls_finding).
-      INSERT |{ ls_finding-rule } ({ ls_finding-severity }, { ls_finding-term } { ls_finding-path }): { ls_finding-text }|
+      INSERT |{ ls_finding-rule } ({ ls_finding-severity }, { ls_finding-term } { ls_finding-path }): | &&
+             |{ ls_finding-text }|
              INTO TABLE result.
     ENDLOOP.
 
@@ -59,8 +64,8 @@ CLASS zabapdoc_cl_adoc_smp_einv_in IMPLEMENTATION.
       ls_invoice-totals-due = ls_invoice-totals-due + `0.01`.
     ENDIF.
     result = zabapdoc_cl_adoc_einv=>write( invoice = ls_invoice
-                                            syntax  = zabapdoc_cl_adoc_einv=>syntaxes-ubl
-                                            profile = zabapdoc_cl_adoc_einv=>profiles-xrechnung ).
+                                           syntax  = zabapdoc_cl_adoc_einv=>syntaxes-ubl
+                                           profile = zabapdoc_cl_adoc_einv=>profiles-xrechnung ).
 
   ENDMETHOD.
 
