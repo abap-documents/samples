@@ -2,6 +2,7 @@
 
 ## 0.2.2
 
+- The order confirmation gets the seller with the other data. Its template held the name and address, where Word markup is read: `<b>` in a name was swallowed and made the text bold. `ty_s_order` has the new fields `sender`, `company` and `place`, the first two as in the Word templates of [templates](https://github.com/abap-documents/templates).
 - The delivery note adds its quantities up per unit - `10003 pc, 50 m, 2 kg`. It had one total, 10055, of pieces, metres and kilograms.
 - A quantity or a VAT rate with decimals stays what it is on the ZUGFeRD invoice, the delivery note and the order confirmation. The page rounded it - 2.5 to 3 - while the XML of the same invoice had 2.5. `zabapdoc_cl_adoc_smp_data=>number_text( )` writes such a number.
 - The first sentence of the letter and of the order confirmation begins with a capital letter.

@@ -5,6 +5,7 @@ CLASS ltcl_test DEFINITION FINAL
     METHODS name_of_the_buyer FOR TESTING RAISING cx_static_check.
     METHODS one_row_per_item FOR TESTING RAISING cx_static_check.
     METHODS no_placeholder_left FOR TESTING RAISING cx_static_check.
+    METHODS data_is_no_markup FOR TESTING RAISING cx_static_check.
 
 ENDCLASS.
 
@@ -38,6 +39,25 @@ CLASS ltcl_test IMPLEMENTATION.
                                                          data     = zabapdoc_cl_adoc_smp_docx=>order( ) ).
 
     cl_abap_unit_assert=>assert_initial( lo_log->missing( ) ).
+
+  ENDMETHOD.
+
+  METHOD data_is_no_markup.
+
+    " no data of the seller in the template, and what fill( ) gets it writes as it stands
+    DATA(lv_seller) = zabapdoc_cl_adoc_smp_data=>seller( )-name.
+    DATA(lv_template) = zabapdoc_cl_adoc_docx=>read( zabapdoc_cl_adoc_smp_docx=>template( ) )->text( ).
+    cl_abap_unit_assert=>assert_false( xsdbool( lv_template CS lv_seller ) ).
+
+    DATA(ls_order) = zabapdoc_cl_adoc_smp_docx=>order( ).
+    cl_abap_unit_assert=>assert_equals( exp = lv_seller
+                                        act = ls_order-company ).
+    ls_order-company = `<b>Pump</b> & Sons`.
+    DATA(lv_text) = zabapdoc_cl_adoc_docx=>read( zabapdoc_cl_adoc_docx=>fill(
+        template = zabapdoc_cl_adoc_smp_docx=>template( )
+        data     = ls_order ) )->text( ).
+    cl_abap_unit_assert=>assert_char_cp( exp = `*<b>Pump</b> & Sons*`
+                                         act = lv_text ).
 
   ENDMETHOD.
 
