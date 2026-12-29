@@ -45,13 +45,17 @@ CLASS zabapdoc_cl_adoc_smp_letter IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD document.
+    DATA lo_layout TYPE REF TO zabapdoc_cl_adoc_pdf_layout.
+    DATA temp1 TYPE string_table.
+    DATA lv_paragraph LIKE LINE OF temp1.
+    DATA lo_logo TYPE REF TO zabapdoc_cl_adoc_pdf_svg.
 
     result = zabapdoc_cl_adoc_pdf=>create( unit = `mm` ).
     result->set_info( title  = subject
                       author = zabapdoc_cl_adoc_smp_data=>seller( )-name ).
 
     " the top margin leaves room for the logo, the bottom one for the footer
-    DATA(lo_layout) = NEW zabapdoc_cl_adoc_pdf_layout( result ).
+    CREATE OBJECT lo_layout TYPE zabapdoc_cl_adoc_pdf_layout EXPORTING PDF = result.
     lo_layout->set_margins( left = 25 top = 30 right = 20 bottom = 25 ).
     lo_layout->set_header( val   = zabapdoc_cl_adoc_smp_data=>seller( )-email
                            align = `R` ).
@@ -64,7 +68,8 @@ CLASS zabapdoc_cl_adoc_smp_letter IMPLEMENTATION.
                          size = 12 )->text( subject )->add_space( 4 ).
     lo_layout->set_font( font = result->font( )
                          size = 11 )->set_paragraph_spacing( after = 3 ).
-    LOOP AT paragraphs( ) INTO DATA(lv_paragraph).
+    temp1 = paragraphs( ).
+    LOOP AT temp1 INTO lv_paragraph.
       lo_layout->text( val   = lv_paragraph
                        align = `J` ).
     ENDLOOP.
@@ -72,7 +77,7 @@ CLASS zabapdoc_cl_adoc_smp_letter IMPLEMENTATION.
 
     " header and footer once the number of pages is known, the logo on every page
     lo_layout->finish( ).
-    DATA(lo_logo) = zabapdoc_cl_adoc_pdf_svg=>create( zabapdoc_cl_adoc_smp_data=>logo( ) ).
+    lo_logo = zabapdoc_cl_adoc_pdf_svg=>create( zabapdoc_cl_adoc_smp_data=>logo( ) ).
     DO result->page_count( ) TIMES.
       lo_logo->draw( pdf  = result
                      page = result->page( sy-index )
@@ -85,8 +90,10 @@ CLASS zabapdoc_cl_adoc_smp_letter IMPLEMENTATION.
 
   METHOD address_field.
 
-    DATA(ls_seller) = zabapdoc_cl_adoc_smp_data=>seller( ).
-    DATA(ls_buyer) = zabapdoc_cl_adoc_smp_data=>buyer( ).
+    DATA ls_seller TYPE zabapdoc_cl_adoc_smp_data=>ty_s_party.
+    DATA ls_buyer TYPE zabapdoc_cl_adoc_smp_data=>ty_s_party.
+    ls_seller = zabapdoc_cl_adoc_smp_data=>seller( ).
+    ls_buyer = zabapdoc_cl_adoc_smp_data=>buyer( ).
 
     " the return address in small type above the recipient, as a window envelope shows it
     layout->set_y( 45 ).
@@ -107,35 +114,53 @@ CLASS zabapdoc_cl_adoc_smp_letter IMPLEMENTATION.
 
   METHOD paragraphs.
 
-    result = VALUE #(
-      ( `Dear Sir or Madam,` )
-      ( `Thank you for your order 4500012345 of fasteners, cable and accessories. We are glad to confirm it ` &&
-        `in full. As the bolts in the sizes M10 and M12 are being plated this week, we deliver the order in ` &&
-        `two parts: everything in stock leaves our warehouse on Monday, the rest follows nine days later. ` &&
-        `The second part is sent at our cost.` )
-      ( `The first delivery is packed on two wooden pallets. Each pallet carries a label with its serial ` &&
-        `shipping container code, so that your goods receipt can scan it and book the whole pallet at once. ` &&
-        `The delivery note lists every item with its quantity and our article number; the items of the ` &&
-        `second part are marked as open.` )
-      ( `Please check the goods on arrival. A damage of the packing that can be seen from the outside should ` &&
-        `be noted on the receipt of the carrier before you sign it - that is the only way the carrier ` &&
-        `accepts a claim. A shortage or a damage that is found when unpacking can be reported to us within ` &&
-        `eight days; a photograph of the label and of the damage helps us to settle it quickly.` )
-      ( `The invoice follows the second delivery as an electronic invoice. It is sent as an XML file to the ` &&
-        `address you named for invoices, together with a PDF that can be read by a person. Both carry the ` &&
-        `same amounts; the XML file is the invoice that counts for your accounting.` )
-      ( `Payment is due within 30 days of the invoice, net. If you pay within ten days, you may deduct two ` &&
-        `per cent of the amount of goods. Our bank details are on every invoice; please give the invoice ` &&
-        `number as the reference of the transfer so that we can match your payment without asking.` )
-      ( `The assembly manual is printed and comes with the first delivery. It describes the torque for every ` &&
-        `size of bolt and the order in which a flange is tightened. A copy as a file is available on request ` &&
-        `- please write to the address in the header of this letter.` )
-      ( `Should the date of the second delivery not suit your schedule, please let us know by Friday. We can ` &&
-        `hold the goods for up to four weeks or deliver them to another site of yours; a change after the ` &&
-        `goods have left our warehouse is no longer possible.` )
-      ( `We look forward to working with you on this order and on the next ones. If you have any question ` &&
-        `about the delivery, the invoice or the products, our customer service is there for you on working ` &&
-        `days from eight to five.` ) ).
+    DATA temp2 TYPE string_table.
+    DATA temp1 LIKE LINE OF temp2.
+    DATA temp3 LIKE LINE OF temp2.
+    DATA temp4 LIKE LINE OF temp2.
+    DATA temp5 LIKE LINE OF temp2.
+    DATA temp6 LIKE LINE OF temp2.
+    DATA temp7 LIKE LINE OF temp2.
+    DATA temp8 LIKE LINE OF temp2.
+    DATA temp9 LIKE LINE OF temp2.
+    CLEAR temp2.
+    INSERT `Dear Sir or Madam,` INTO TABLE temp2.
+    temp1 = `Thank you for your order 4500012345 of fasteners, cable and accessories. We are glad to confirm it ` &&
+`in full. As the bolts in the sizes M10 and M12 are being plated this week, we deliver the order in ` &&
+`two parts: everything in stock leaves our warehouse on Monday, the rest follows nine days later. ` &&
+`The second part is sent at our cost.`.
+    INSERT temp1 INTO TABLE temp2.
+    temp3 = `The first delivery is packed on two wooden pallets. Each pallet carries a label with its serial ` &&
+`shipping container code, so that your goods receipt can scan it and book the whole pallet at once. ` &&
+`The delivery note lists every item with its quantity and our article number; the items of the ` &&
+`second part are marked as open.`.
+    INSERT temp3 INTO TABLE temp2.
+    temp4 = `Please check the goods on arrival. A damage of the packing that can be seen from the outside should ` &&
+`be noted on the receipt of the carrier before you sign it - that is the only way the carrier ` &&
+`accepts a claim. A shortage or a damage that is found when unpacking can be reported to us within ` &&
+`eight days; a photograph of the label and of the damage helps us to settle it quickly.`.
+    INSERT temp4 INTO TABLE temp2.
+    temp5 = `The invoice follows the second delivery as an electronic invoice. It is sent as an XML file to the ` &&
+`address you named for invoices, together with a PDF that can be read by a person. Both carry the ` &&
+`same amounts; the XML file is the invoice that counts for your accounting.`.
+    INSERT temp5 INTO TABLE temp2.
+    temp6 = `Payment is due within 30 days of the invoice, net. If you pay within ten days, you may deduct two ` &&
+`per cent of the amount of goods. Our bank details are on every invoice; please give the invoice ` &&
+`number as the reference of the transfer so that we can match your payment without asking.`.
+    INSERT temp6 INTO TABLE temp2.
+    temp7 = `The assembly manual is printed and comes with the first delivery. It describes the torque for every ` &&
+`size of bolt and the order in which a flange is tightened. A copy as a file is available on request ` &&
+`- please write to the address in the header of this letter.`.
+    INSERT temp7 INTO TABLE temp2.
+    temp8 = `Should the date of the second delivery not suit your schedule, please let us know by Friday. We can ` &&
+`hold the goods for up to four weeks or deliver them to another site of yours; a change after the ` &&
+`goods have left our warehouse is no longer possible.`.
+    INSERT temp8 INTO TABLE temp2.
+    temp9 = `We look forward to working with you on this order and on the next ones. If you have any question ` &&
+`about the delivery, the invoice or the products, our customer service is there for you on working ` &&
+`days from eight to five.`.
+    INSERT temp9 INTO TABLE temp2.
+    result = temp2.
 
   ENDMETHOD.
 

@@ -60,12 +60,13 @@ CLASS zabapdoc_cl_adoc_smp_pallet IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD document.
+    DATA lo_page TYPE REF TO zabapdoc_cl_adoc_pdf_page.
 
     " a page of the size of the label: width x height in mm
     result = zabapdoc_cl_adoc_pdf=>create( unit   = `mm`
                                            format = `105x148` ).
     result->set_info( title = |Pallet label { zabapdoc_cl_adoc_pdf_barcode=>gs1_text( sscc ) }| ).
-    DATA(lo_page) = result->add_page( ).
+    lo_page = result->add_page( ).
 
     " a frame and three lines divide the label into its fields
     lo_page->set_line_width( '0.4' ).
@@ -83,8 +84,10 @@ CLASS zabapdoc_cl_adoc_smp_pallet IMPLEMENTATION.
 
   METHOD addresses.
 
-    DATA(ls_seller) = zabapdoc_cl_adoc_smp_data=>seller( ).
-    DATA(ls_buyer) = zabapdoc_cl_adoc_smp_data=>buyer( ).
+    DATA ls_seller TYPE zabapdoc_cl_adoc_smp_data=>ty_s_party.
+    DATA ls_buyer TYPE zabapdoc_cl_adoc_smp_data=>ty_s_party.
+    ls_seller = zabapdoc_cl_adoc_smp_data=>seller( ).
+    ls_buyer = zabapdoc_cl_adoc_smp_data=>buyer( ).
 
     page->set_font( font = pdf->font( )
                     size = 7 )->text( x = 7 y = 9 val = `FROM` ).

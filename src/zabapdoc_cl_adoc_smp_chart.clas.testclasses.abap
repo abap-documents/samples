@@ -14,9 +14,12 @@ CLASS ltcl_test IMPLEMENTATION.
   METHOD title_and_quarters.
 
     " a text is written as the hex codes of its font - the chart's in Helvetica
-    DATA(lo_pdf) = zabapdoc_cl_adoc_smp_chart=>document( ).
-    DATA(lv_content) = lo_pdf->page( 1 )->content( ).
-    DATA(lo_font) = lo_pdf->font( ).
+    DATA lo_pdf TYPE REF TO zabapdoc_cl_adoc_pdf.
+    DATA lv_content TYPE string.
+    DATA lo_font TYPE REF TO zabapdoc_if_adoc_pdf_font.
+    lo_pdf = zabapdoc_cl_adoc_smp_chart=>document( ).
+    lv_content = lo_pdf->page( 1 )->content( ).
+    lo_font = lo_pdf->font( ).
 
     cl_abap_unit_assert=>assert_char_cp( exp = |*{ lo_font->encode( zabapdoc_cl_adoc_smp_chart=>title ) }*|
                                          act = lv_content ).
@@ -29,7 +32,8 @@ CLASS ltcl_test IMPLEMENTATION.
 
   METHOD one_page.
 
-    DATA(lo_file) = NEW zabapdoc_cl_adoc_pdf_reader( zabapdoc_cl_adoc_smp_chart=>run( ) ).
+    DATA lo_file TYPE REF TO zabapdoc_cl_adoc_pdf_reader.
+    CREATE OBJECT lo_file TYPE zabapdoc_cl_adoc_pdf_reader EXPORTING CONTENT = zabapdoc_cl_adoc_smp_chart=>run( ).
 
     cl_abap_unit_assert=>assert_equals( exp = 1
                                         act = lo_file->page_count( ) ).
