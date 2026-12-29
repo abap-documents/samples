@@ -27,6 +27,9 @@ CLASS zabapdoc_cl_adoc_smp_docx DEFINITION
     TYPES:
       "! The data of the template: a component per placeholder
       BEGIN OF ty_s_order,
+        sender   TYPE string,
+        company  TYPE string,
+        place    TYPE string,
         number   TYPE string,
         date     TYPE d,
         name     TYPE string,
@@ -80,16 +83,17 @@ CLASS zabapdoc_cl_adoc_smp_docx IMPLEMENTATION.
 
   METHOD template.
 
-    DATA(ls_seller) = zabapdoc_cl_adoc_smp_data=>seller( ).
+    " header( ), paragraph( ) and table( ) read their text as markup, so no data goes in here:
+    " fill( ) writes a value as it stands, also one with < or & in it
     DATA(lo_doc) = zabapdoc_cl_adoc_docx=>create( ).
 
-    lo_doc->header( text      = |{ ls_seller-name } - { ls_seller-street } - { ls_seller-post_code } { ls_seller-city }|
+    lo_doc->header( text      = `{SENDER}`
                     alignment = zabapdoc_cl_adoc_docx_doc=>cs_alignment-right ).
     lo_doc->footer( text      = `Order confirmation {NUMBER} - page {PAGE} of {PAGES}`
                     alignment = zabapdoc_cl_adoc_docx_doc=>cs_alignment-center ).
     " the address of the buyer: {NAME} and its neighbours, a line each
     lo_doc->paragraph( `{NAME}<br>{STREET}<br>{CITY}` ).
-    lo_doc->paragraph( text      = |{ ls_seller-city }, \{DATE:date\}|
+    lo_doc->paragraph( text      = `{PLACE}, {DATE:date}`
                        alignment = zabapdoc_cl_adoc_docx_doc=>cs_alignment-right ).
     lo_doc->paragraph( text  = `Order confirmation {NUMBER}`
                        style = zabapdoc_cl_adoc_docx_doc=>cs_style-title ).
@@ -108,16 +112,21 @@ CLASS zabapdoc_cl_adoc_smp_docx IMPLEMENTATION.
                        alignment = zabapdoc_cl_adoc_docx_doc=>cs_alignment-right ).
     " kept only when the order has a note
     lo_doc->paragraph( `{?NOTE}<i>Note: {NOTE}</i>{/NOTE}` ).
-    lo_doc->paragraph( |Kind regards<br>{ ls_seller-name }| ).
+    lo_doc->paragraph( `Kind regards<br>{COMPANY}` ).
     result = lo_doc->render( ).
 
   ENDMETHOD.
 
   METHOD order.
 
+    DATA(ls_seller) = zabapdoc_cl_adoc_smp_data=>seller( ).
     DATA(ls_buyer) = zabapdoc_cl_adoc_smp_data=>buyer( ).
 
-    result = VALUE #( number   = zabapdoc_cl_adoc_smp_data=>order_number
+    result = VALUE #( sender   = |{ ls_seller-name } - { ls_seller-street } - | &&
+                                 |{ ls_seller-post_code } { ls_seller-city }|
+                      company  = ls_seller-name
+                      place    = ls_seller-city
+                      number   = zabapdoc_cl_adoc_smp_data=>order_number
                       date     = zabapdoc_cl_adoc_smp_data=>date
                       name     = ls_buyer-name
                       street   = ls_buyer-street

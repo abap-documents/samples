@@ -1,22 +1,22 @@
 {
   "abap-pdf": {
     "url": "https://github.com/abap-documents/abap-pdf",
-    "commit": "102bad8a63d760636ab20a647b05bebbac5d7a75"
+    "commit": "c84a938338d72664c715f0c402f4db3a1c7a5c2c"
   },
   "abap-einvoice": {
     "url": "https://github.com/abap-documents/abap-einvoice",
-    "commit": "7a7e9f77cb7de1fb05c9c5b2bef984bfc271e27f"
+    "commit": "253189d78b3c0f5e661b4128c4cdfd7aa47c928d"
   },
   "abap-label": {
     "url": "https://github.com/abap-documents/abap-label",
-    "commit": "58401f863e8c5e21f84227b3296f42a7ff56f9e5"
+    "commit": "8b3ee05164f7d61a8b970243984d95bfeeb9045c"
   },
   "abap-chart": {
     "url": "https://github.com/abap-documents/abap-chart",
-    "commit": "4bf5fc94b3b558191d127557776080e7a32ce202"
+    "commit": "47033354792851f9a58015e838a5bbd39b8b07f1"
   },
   "abap-docx": {
     "url": "https://github.com/abap-documents/abap-docx",
-    "commit": "9fb00611c905b375657fa29e17ec20f6143bb24e"
+    "commit": "bb088a8d7ba6fb8bc7134325ea9eb98efed7b7ef"
   }
 }
